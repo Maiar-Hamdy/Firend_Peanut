@@ -1,12 +1,12 @@
-using FriendPeanut.Application.Authorization;
+﻿using FriendPeanut.Application.Authorization;
 using FriendPeanut.Application.Ports.Identity;
 using FriendPeanut.Domain.Identity;
 
 namespace FriendPeanut.Application.Features.Auth;
 
-/// <summary>Bootstrap payload shape follows API §3 (example). Fields the
+/// <summary>Bootstrap payload shape follows API Â§3 (example). Fields the
 /// example leaves implicit (capabilities detail, season/periods) stay empty
-/// until their owning sprints define them — nothing is invented here.</summary>
+/// until their owning sprints define them â€” nothing is invented here.</summary>
 public sealed record BootstrapResponse(
     BootstrapUser User,
     IReadOnlyList<string> Permissions,
@@ -32,8 +32,8 @@ public sealed record BootstrapCompatibility(int ApiMajor, string MinimumClientVe
 
 /// <summary>
 /// AUTH-03 protected bootstrap: effective permissions/scopes are always
-/// loaded from current server state for the authenticated session — never
-/// from client-supplied preferences (API §3; PLT-03).
+/// loaded from current server state for the authenticated session â€” never
+/// from client-supplied preferences (API Â§3; PLT-03).
 /// </summary>
 public sealed class BootstrapHandler(
     IUserAccountStore userAccountStore,
@@ -42,7 +42,7 @@ public sealed class BootstrapHandler(
     ResourceAuthorizationService authorizationService,
     IClock clock)
 {
-    // From the API §3 bootstrap example (interim value, pending the S9
+    // From the API Â§3 bootstrap example (interim value, pending the S9
     // release-compatibility manifest that owns this policy).
     private const string MinimumClientVersion = "1.0.0";
 
@@ -91,10 +91,15 @@ public sealed class BootstrapHandler(
             new BootstrapCompatibility(1, MinimumClientVersion));
     }
 
-    private static IReadOnlyList<Guid> ScopeIds(EffectiveAccess access, ResourceDimension dimension) =>
-        access.Grants
-            .Where(g => g.Dimension == dimension)
-            .Select(g => g.ResourceId)
+
+    private static IReadOnlyList<Guid> ScopeIds(EffectiveAccess access, ResourceDimension dimension)
+    {
+        return access.Grants
+            .Where(g => g.Dimension == dimension && g.ResourceId.HasValue)
+            .Select(g => g.ResourceId!.Value)
             .Distinct()
-            .ToArray();
+            .ToList();
+    }
+
+
 }
