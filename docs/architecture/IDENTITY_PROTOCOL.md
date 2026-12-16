@@ -1,6 +1,6 @@
 # Friend Peanut — Identity Protocol Design (S0-3)
 
-**Status:** Design record only; no code, endpoints, entities, or migrations are created by this document.
+**Status:** Design record, updated for AUTH-01 implementation (2026-12-16): §1's credential/lockout core is implemented and handler-test verified; device proof (AUTH-06), MFA challenge (AUTH-02), and session/token issuance (AUTH-03) remain blocked sub-parts behind the boundaries noted per section. See `docs/engineering/AI_WORK_STATE.md`.
 **Sources:** `01_SHARED/API_AND_EVENT_CONTRACTS.md` §3 (cited "API §3"), `01_SHARED/DATA_MODEL_AND_INTEGRITY.md` §3 ("DATA §3"), `02_TEAM_SPECIFICATIONS/BACKEND/SPECIFICATION.md` §5 ("BACKEND §5"), `01_SHARED/SCOPE_AND_OWNERSHIP.md` AUTH-01…08, `01_SHARED/ENGINEERING_CHARTER.md` §§3,5,7 — all under `PERSON_EMAD/`. Conventions (status codes, Problem Details, decimals-as-strings, `/api/v1`) follow `docs/contracts/CONVENTIONS.md`.
 **Owners:** backend identity implementation — **Emad** (all DATA §3 identity tables are Emad-owned); security/operations review and site evidence — **Yousef Hesham** (CHARTER §7: Yousef "additionally reviews identity, broker, remote access, log privacy, network and deployment changes").
 
@@ -10,7 +10,7 @@
 - Implementation basis: ASP.NET Core Identity `PasswordHasher` and lockout-capable sign-in; no public registration — account creation is administrative. (BACKEND §5)
 - Account **active status, MFA challenge, device approval, session state, and remote eligibility are separate states** — none implies another. (BACKEND §5)
 - Acceptance: bad/disabled accounts and expired challenges never acquire a session (AT-AUTH-01; T-03).
-- **OPEN:** lockout thresholds/durations and rate-limit values are not specified. Owner: Emad (S0 configuration), Yousef security review. Do not invent numbers.
+- **OPEN:** lockout thresholds/durations and rate-limit values are not specified. Owner: Emad (S0 configuration), Yousef security review. Do not invent numbers. **AUTH-01 implementation note:** values are bound from typed `AuthLoginOptions` (`Authentication:Login`) and validated at startup with no defaults — deployment must supply them; the fail-closed device-proof gate (AUTH-06/I-4) and the MFA branch (AUTH-02) are isolated behind ports, and AUTH-01 issues no session/token (AUTH-03).
 
 ## 2. MFA / TOTP and recovery (AUTH-02)
 

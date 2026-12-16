@@ -60,7 +60,7 @@ For every migration change, the domain owner + Emad test (DATA §8 step 3; ACCEP
 
 | # | Item | Owner | Source |
 |---|---|---|---|
-| M-1 | Exact migration generation/application tooling and commands (EF Core migrations are the specified mechanism; runner/commands unspecified) | Emad to record when first domain mappings are authored; Mayar review | CHARTER §4; DATA §8 (unspecified) |
+| M-1 | Migration tooling recorded at first AUTH-01 mappings (2026-12-16): EF Core migrations generated with `dotnet ef` against a design-time `IDesignTimeDbContextFactory` (no credentials, no startup-project dependency); application to a database remains a deliberate release operation, never API startup. **Pending Mayar review** (this record is not his approval) | Emad (recorded); Mayar review | CHARTER §4; DATA §8 |
 | M-2 | "Previous supported release" window — how many releases back upgrade must be tested | Emad + Mayar (Backend Lead) | DATA §8 step 3 (undefined) |
 | M-3 | Backup tooling, retention, RPO/RTO targets (D-07) | Business/owner decision; Yousef site evidence | NETSEC §10; `OPERATIONS_PROTOCOL.md` O-P8 |
 | M-4 | Who declares a maintenance window / authorizes site application | Release procedure owner (CTO governance) | DATA §8 step 5; CHARTER §8 (procedure referenced, authority unnamed) |

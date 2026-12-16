@@ -347,6 +347,10 @@ dotnet test  src/backend/FriendPeanut.sln      # run all tests in the solution
 | Initial Git commit | ⛔ Not yet made (all files untracked) |
 | Yousef site inventory / capability matrix | ⛔ OPEN (blocks S9 capability claims) |
 | D-03 discrepancy policy · D-07 RPO/RTO · O-2 token lifetimes | ⛔ DECISION_PENDING (owners in respective docs) |
-| S1–S10 | 🔨 Planned per `SPRINT_PLAN.md`; not implemented |
+| S1 / AUTH-01 login+lockout core | ✅ **Verified against real PostgreSQL 18.7** (2026-12-16): migration applied as `friendpeanut_migrator`; **14/14 integration tests pass** (persistence, uniqueness, lockout, audit atomicity, 10-way parallel failures → exact threshold, runtime-role denials, HTTP 400/401/204/429/500) on top of 31 unit/architecture tests |
+| S1 / AUTH-03–08 identity platform | ✅ Sessions/refresh-rotation/bootstrap, profiles, scoped authorization, device enrollment lifecycle, remote-eligibility policy, and user/grant admin **verified over HTTP+PostgreSQL** (suite now 61/61 tests). ⛔ AUTH-02 MFA blocked on decision I-3 (TOTP parameters/secret protection); device-*proof* mechanism blocked on I-4 (gate stays fail-closed) — see `docs/engineering/AI_WORK_STATE.md` |
+| S1/S2 Support control plane (SUP-01..12) | ✅ Fleet/heartbeats, telemetry ingest+dedup+ACK, log query, diagnostic bundles, network previews/capabilities, backup/release **records**, operations state machine **verified on real PostgreSQL** (suite now 77/77). ⛔ Broker/adapter execution, VPN provider, backup execution, and release apply remain blocked on Yousef's site inventory/adapters and AUTH-02 step-up — gateways fail truthfully (`OPERATIONS_ADAPTER_UNAVAILABLE`, `STEP_UP_REQUIRED`) instead of simulating success. See `docs/engineering/SUP_TRACEABILITY.md` |
+| S2 realtime (PLT-04) | 🚀 SignalR hub `/hubs/v1/changes` + durable outbox publisher (leased batches, backoff, dead-letter) implemented and PG-verified — see `ASSIGNMENT_RECONCILIATION.md` for the full 36-requirement ledger (7 VERIFIED · 18 IMPLEMENTED · 11 BLOCKED) |
+| S2–S10 (rest) | 🔨 Planned per `SPRINT_PLAN.md`; not implemented |
 
 *Last verified by execution:* `dotnet build` → 0 warnings/0 errors; `dotnet test` → 7/7 passed (recorded at S0 exit review). Update this line whenever that changes.
