@@ -11,9 +11,9 @@ namespace FriendPeanut.Application.Features.MasterData.SearchItemsByAlias;
 
 public class SearchItemsByAliasHandler
 {
-    private readonly IRepository<Item> _itemRepo;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<Item> _itemRepo;
 
-    public SearchItemsByAliasHandler(IRepository<Item> itemRepo) => _itemRepo = itemRepo;
+    public SearchItemsByAliasHandler(FriendPeanut.Domain.Abstractions.IRepository<Item> itemRepo) => _itemRepo = itemRepo;
 
     public async Task<Result<IReadOnlyList<ItemSearchDto>>> HandleAsync(SearchItemsByAliasQuery query, CancellationToken ct)
     {
@@ -34,3 +34,5 @@ public class SearchItemsByAliasHandler
         return Result<IReadOnlyList<ItemSearchDto>>.Success(result.AsReadOnly());
     }
 }
+
+

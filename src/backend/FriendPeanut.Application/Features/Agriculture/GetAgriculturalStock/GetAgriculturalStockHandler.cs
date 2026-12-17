@@ -39,3 +39,5 @@ public class GetAgriculturalStockHandler
         return Result<IReadOnlyList<AgriculturalStockDto>>.Success(dtos.AsReadOnly());
     }
 }
+
+

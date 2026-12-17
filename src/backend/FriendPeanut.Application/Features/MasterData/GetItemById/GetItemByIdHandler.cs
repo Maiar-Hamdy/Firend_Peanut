@@ -9,9 +9,9 @@ namespace FriendPeanut.Application.Features.MasterData.GetItemById;
 
 public class GetItemByIdHandler
 {
-    private readonly IRepository<Item> _itemRepo;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<Item> _itemRepo;
 
-    public GetItemByIdHandler(IRepository<Item> itemRepo) => _itemRepo = itemRepo;
+    public GetItemByIdHandler(FriendPeanut.Domain.Abstractions.IRepository<Item> itemRepo) => _itemRepo = itemRepo;
 
     public async Task<Result<ItemDto>> HandleAsync(GetItemByIdQuery query, CancellationToken ct)
     {
@@ -25,7 +25,7 @@ public class GetItemByIdHandler
             item.Id,
             item.Code,
             item.NameAr,
-            item.CategoryId,
+            (item.CategoryId ?? Guid.Empty),
             item.BaseUnitId ?? Guid.Empty,  // FIXED: Handle nullable Guid
             item.IsActive,
             item.CreatedAt  // FIXED: Now exists in Item
@@ -34,3 +34,6 @@ public class GetItemByIdHandler
         return Result<ItemDto>.Success(dto);
     }
 }
+
+
+

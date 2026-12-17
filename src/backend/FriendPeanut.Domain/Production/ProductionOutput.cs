@@ -1,25 +1,24 @@
-﻿using FriendPeanut.Domain.Common;
+﻿using System;
+using FriendPeanut.Domain.Common;
 
 namespace FriendPeanut.Domain.Production;
 
 public class ProductionOutput : Entity
 {
-    public Guid StageId { get; private set; }
-    public Guid ItemId { get; private set; }
-    public Guid LotId { get; private set; }
-    public decimal QuantityBase { get; private set; }
-    public string OutputKind { get; private set; } = null!;
+    public Guid ProductionOrderId { get; set; }
+    public Guid ItemId { get; set; }
+    public decimal Quantity { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    private ProductionOutput() { }
+    // Public parameterless constructor
+    public ProductionOutput() { }
 
-    public ProductionOutput(Guid id, Guid stageId, Guid itemId, Guid lotId, decimal quantityBase, string outputKind) : base(id)
+    // Constructor with parameters
+    public ProductionOutput(Guid productionOrderId, Guid itemId, decimal quantity)
     {
-        StageId = stageId;
+        ProductionOrderId = productionOrderId;
         ItemId = itemId;
-        LotId = lotId;
-        QuantityBase = Guard.AgainstZeroOrNegative(quantityBase, nameof(quantityBase));
-        OutputKind = outputKind == "FINAL" || outputKind == "INTERMEDIATE" || outputKind == "BYPRODUCT" || outputKind == "RECOVERED"
-            ? outputKind
-            : throw new Common.Exceptions.DomainException("Output kind must be FINAL, INTERMEDIATE, BYPRODUCT, or RECOVERED.");
+        Quantity = quantity;
+        CreatedAt = DateTime.UtcNow;
     }
 }

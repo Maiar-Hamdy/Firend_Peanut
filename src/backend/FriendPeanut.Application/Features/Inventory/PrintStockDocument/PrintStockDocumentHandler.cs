@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
+using FriendPeanut.Domain.Abstractions;
 
 namespace FriendPeanut.Application.Features.Inventory.PrintStockDocument;
 
@@ -16,3 +17,5 @@ public class PrintStockDocumentHandler
         return Result<PrintResult>.Success(new PrintResult(storageKey, $"application/{command.Format.ToLower()}", 0));
     }
 }
+
+

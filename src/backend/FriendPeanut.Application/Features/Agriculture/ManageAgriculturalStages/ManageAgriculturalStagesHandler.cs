@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Agriculture;
 using FriendPeanut.Domain.Common.Exceptions;
 
@@ -11,10 +11,10 @@ namespace FriendPeanut.Application.Features.Agriculture.ManageAgriculturalStages
 
 public class ManageAgriculturalStagesHandler
 {
-    private readonly IRepository<AgriStage> _repository;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<AgriStage> _repository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ManageAgriculturalStagesHandler(IRepository<AgriStage> repository, IUnitOfWork unitOfWork)
+    public ManageAgriculturalStagesHandler(FriendPeanut.Domain.Abstractions.IRepository<AgriStage> repository, IUnitOfWork unitOfWork)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
@@ -36,3 +36,6 @@ public class ManageAgriculturalStagesHandler
         }
     }
 }
+
+
+

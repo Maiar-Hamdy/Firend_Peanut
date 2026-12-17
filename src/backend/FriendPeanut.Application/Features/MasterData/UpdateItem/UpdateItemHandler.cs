@@ -1,47 +1,51 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using FluentValidation;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
-using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.MasterData;
 
 namespace FriendPeanut.Application.Features.MasterData.UpdateItem;
 
-public class UpdateItemHandler
+public record UpdateItemCommand(Guid ItemId, string Name, string Code, Guid? CategoryId, Guid? BaseUnitId);
+
+public class UpdateItemValidator : AbstractValidator<UpdateItemCommand>
 {
-    private readonly IRepository<Item> _itemRepo;
+    public UpdateItemValidator()
+    {
+        RuleFor(x => x.ItemId).NotEmpty();
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.Code).NotEmpty().MaximumLength(50);
+    }
+}
+
+public class UpdateItemHandler : ICommandHandler<UpdateItemCommand, Result<bool>>
+{
+    private readonly IRepository<Item> _repo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public UpdateItemHandler(IRepository<Item> itemRepo, IUnitOfWork unitOfWork)
+    public UpdateItemHandler(IRepository<Item> repo, IUnitOfWork unitOfWork)
     {
-        _itemRepo = itemRepo;
+        _repo = repo;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> HandleAsync(UpdateItemCommand command, CancellationToken ct)
+    public async Task<Result<bool>> HandleAsync(UpdateItemCommand command, CancellationToken cancellationToken)
     {
-        await _unitOfWork.BeginTransactionAsync(ct);
-        try
-        {
-            var item = await _itemRepo.GetByIdAsync(command.ItemId, ct);
-            if (item == null)
-                return Result.Failure($"Item with ID {command.ItemId} not found.");
+        var item = await _repo.GetByIdAsync(command.ItemId, cancellationToken);
+        if (item == null) return Result<bool>.Failure("Item not found.");
 
-            // Use domain method to update (preserves invariants)
-            item.Update(command.Code, command.NameAr, command.CategoryId, command.UpdatedBy);
+        item.Name = command.Name;
+        item.NameAr = command.Name;
+        item.Code = command.Code;
+        item.CategoryId = command.CategoryId;
+        item.BaseUnitId = command.BaseUnitId;
 
-            _itemRepo.Update(item);
-            await _unitOfWork.SaveChangesAsync(ct);
-            await _unitOfWork.CommitTransactionAsync(ct);
+        await _repo.UpdateAsync(item, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result.Success();
-        }
-        catch (DomainException ex)
-        {
-            await _unitOfWork.RollbackTransactionAsync(ct);
-            return Result.Failure(ex.Message);
-        }
+        return Result<bool>.Success(true);
     }
 }

@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.MasterData;
 
@@ -11,10 +11,10 @@ namespace FriendPeanut.Application.Features.MasterData.CreateItem;
 
 public class CreateItemHandler
 {
-    private readonly IRepository<Item> _itemRepo;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<Item> _itemRepo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreateItemHandler(IRepository<Item> itemRepo, IUnitOfWork unitOfWork)
+    public CreateItemHandler(FriendPeanut.Domain.Abstractions.IRepository<Item> itemRepo, IUnitOfWork unitOfWork)
     {
         _itemRepo = itemRepo;
         _unitOfWork = unitOfWork;
@@ -46,3 +46,6 @@ public class CreateItemHandler
         }
     }
 }
+
+
+

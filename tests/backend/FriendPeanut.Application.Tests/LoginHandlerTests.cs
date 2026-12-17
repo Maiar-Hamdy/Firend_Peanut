@@ -441,7 +441,7 @@ public class LoginHandlerTests
 
         public int SaveCount { get; private set; }
 
-        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
         {
             if (ConflictsRemaining > 0)
             {
@@ -452,7 +452,7 @@ public class LoginHandlerTests
             store.CommitPending();
             audit.CommitPending();
             SaveCount++;
-            return Task.CompletedTask;
+            return Task.FromResult(1);
         }
 
         public void ResetChangeTracker()
@@ -460,5 +460,8 @@ public class LoginHandlerTests
             store.DiscardPending();
             audit.DiscardPending();
         }
-    }
+    
+        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;}
 }

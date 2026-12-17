@@ -1,4 +1,4 @@
-using FriendPeanut.Application.Common.Transactions;
+﻿using FriendPeanut.Application.Common.Transactions;
 using FriendPeanut.Application.Features.Support;
 using FriendPeanut.Application.Ports.Identity;
 using FriendPeanut.Domain.Identity;
@@ -187,12 +187,12 @@ public class SupportServiceTests
         public DateTimeOffset UtcNow { get; set; } = Now;
     }
 
-    private sealed class FakeUow : IUnitOfWork
+        private sealed class FakeUow : IUnitOfWork
     {
-        public Task SaveChangesAsync(CancellationToken ct) => Task.CompletedTask;
-
-        public void ResetChangeTracker()
-        {
-        }
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
+        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public void ResetChangeTracker() { }
     }
 }

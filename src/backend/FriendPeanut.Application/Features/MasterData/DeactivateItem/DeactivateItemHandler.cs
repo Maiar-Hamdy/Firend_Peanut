@@ -1,62 +1,56 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
+using FluentValidation;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
-using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.MasterData;
-using FriendPeanut.Domain.Specifications;
 
 namespace FriendPeanut.Application.Features.MasterData.DeactivateItem;
 
-public class DeactivateItemHandler
+public record DeactivateItemCommand(Guid ItemId, Guid DeactivatedByUserId, string Reason);
+
+public class DeactivateItemValidator : AbstractValidator<DeactivateItemCommand>
 {
-    private readonly IRepository<Item> _itemRepo;
-    private readonly IStockBalanceRepository _balanceRepo;
+    public DeactivateItemValidator()
+    {
+        RuleFor(x => x.ItemId).NotEmpty();
+        RuleFor(x => x.DeactivatedByUserId).NotEmpty();
+        RuleFor(x => x.Reason).NotEmpty().MaximumLength(500);
+    }
+}
+
+public class DeactivateItemHandler : ICommandHandler<DeactivateItemCommand, Result<bool>>
+{
+    private readonly IRepository<Item> _repo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public DeactivateItemHandler(
-        IRepository<Item> itemRepo,
-        IStockBalanceRepository balanceRepo,
-        IUnitOfWork unitOfWork)
+    public DeactivateItemHandler(IRepository<Item> repo, IUnitOfWork unitOfWork)
     {
-        _itemRepo = itemRepo;
-        _balanceRepo = balanceRepo;
+        _repo = repo;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result> HandleAsync(DeactivateItemCommand command, CancellationToken ct)
+    public async Task<Result<bool>> HandleAsync(DeactivateItemCommand command, CancellationToken cancellationToken)
     {
-        await _unitOfWork.BeginTransactionAsync(ct);
-        try
+        var item = await _repo.GetByIdAsync(command.ItemId, cancellationToken);
+        if (item == null)
         {
-            var item = await _itemRepo.GetByIdAsync(command.ItemId, ct);
-            if (item == null)
-                return Result.Failure($"Item with ID {command.ItemId} not found.");
-
-            if (!item.IsActive)
-                return Result.Failure($"Item '{item.Code}' is already deactivated.");
-
-            // Apply business rule via specification
-            var spec = new CanDeactivateItemSpecification(_balanceRepo);
-            var (canDeactivate, reason) = await spec.IsSatisfiedByAsync(item, ct);
-
-            if (!canDeactivate)
-                return Result.Failure(reason);
-
-            item.Deactivate(command.DeactivatedBy, command.Reason);
-            _itemRepo.Update(item);
-
-            await _unitOfWork.SaveChangesAsync(ct);
-            await _unitOfWork.CommitTransactionAsync(ct);
-
-            return Result.Success();
+            return Result<bool>.Failure("Item not found.");
         }
-        catch (DomainException ex)
+
+        if (!item.IsActive)
         {
-            await _unitOfWork.RollbackTransactionAsync(ct);
-            return Result.Failure(ex.Message);
+            return Result<bool>.Failure("Item is already deactivated.");
         }
+
+        // Deactivate the item with reason and user info
+        item.Deactivate(command.Reason, command.DeactivatedByUserId.ToString());
+
+        await _repo.UpdateAsync(item, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result<bool>.Success(true);
     }
 }

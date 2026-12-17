@@ -1,56 +1,49 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
-using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.Inventory;
 
 namespace FriendPeanut.Application.Features.Inventory.ReverseStockDocument;
 
-public class ReverseStockDocumentHandler
+public record ReverseStockDocumentCommand(Guid OriginalDocumentId, string ReversedBy, string Reason);
+
+public class ReverseStockDocumentHandler : ICommandHandler<ReverseStockDocumentCommand, Result<bool>>
 {
-    private readonly IRepository<StockDocument> _docRepo;
-    private readonly IStockBalanceRepository _balanceRepo;
+    private readonly IRepository<StockDocument> _repo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ReverseStockDocumentHandler(IRepository<StockDocument> docRepo, IStockBalanceRepository balanceRepo, IUnitOfWork unitOfWork)
+    public ReverseStockDocumentHandler(IRepository<StockDocument> repo, IUnitOfWork unitOfWork)
     {
-        _docRepo = docRepo;
-        _balanceRepo = balanceRepo;
+        _repo = repo;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Guid>> HandleAsync(ReverseStockDocumentCommand command, CancellationToken ct)
+    public async Task<Result<bool>> HandleAsync(ReverseStockDocumentCommand command, CancellationToken cancellationToken)
     {
-        await _unitOfWork.BeginTransactionAsync(ct);
-        try
-        {
-            var doc = await _docRepo.GetByIdAsync(command.OriginalDocumentId, ct);
-            if (doc == null) return Result<Guid>.Failure("Document not found.");
+        var document = await _repo.GetByIdAsync(command.OriginalDocumentId, cancellationToken);
+        if (document == null) return Result<bool>.Failure("Document not found.");
 
-            // FIXED: Use DateOnly.FromDateTime
-            var reversalDocId = Guid.NewGuid();
-            var reversalDoc = new StockDocument(
-                reversalDocId, 
-                "REV-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"), 
-                DateOnly.FromDateTime(DateTime.UtcNow), // FIXED: Convert DateTime to DateOnly
-                doc.WarehouseId, 
-                $"Reversal of {doc.DocumentNo}: {command.Reason}", 
-                command.ReversedBy
-            );
-            
-            await _docRepo.AddAsync(reversalDoc, ct);
-            
-            await _unitOfWork.SaveChangesAsync(ct);
-            await _unitOfWork.CommitTransactionAsync(ct);
-            return Result<Guid>.Success(reversalDocId);
-        }
-        catch (DomainException ex)
-        {
-            await _unitOfWork.RollbackTransactionAsync(ct);
-            return Result<Guid>.Failure(ex.Message);
-        }
+        if (document.Status != DocumentStatus.Posted)
+            return Result<bool>.Failure("Only posted documents can be reversed.");
+
+        var reversalDoc = new StockDocument(
+            Guid.NewGuid(),
+            document.DocumentType == StockDocumentType.Issue ? StockDocumentType.Receipt : StockDocumentType.Issue,
+            document.ReferenceId,
+            $"Reversal of {document.DocumentNo} by {command.ReversedBy}. Reason: {command.Reason}",
+            document.WarehouseId,
+            DateOnly.FromDateTime(DateTime.UtcNow)
+        );
+
+        await _repo.AddAsync(reversalDoc, cancellationToken);
+        
+        document.Status = DocumentStatus.Cancelled;
+        await _repo.UpdateAsync(document, cancellationToken);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result<bool>.Success(true);
     }
 }

@@ -21,3 +21,5 @@ public class ReceiptsIssuesReportHandler
         return Result<IReadOnlyList<ReceiptsIssuesRecord>>.Success(records);
     }
 }
+
+

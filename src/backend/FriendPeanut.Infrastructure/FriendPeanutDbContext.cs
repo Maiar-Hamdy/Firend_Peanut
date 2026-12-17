@@ -62,9 +62,13 @@ public class FriendPeanutDbContext : DbContext
         {
             if (entry.State == EntityState.Modified)
             {
-                entry.Property(nameof(Entity.Version)).CurrentValue = (long)entry.Property(nameof(Entity.Version)).CurrentValue + 1;
+                entry.Property(nameof(Entity.Version)).CurrentValue = ((long?)entry.Property(nameof(Entity.Version)).CurrentValue ?? 0) + 1;;
             }
         }
         return await base.SaveChangesAsync(cancellationToken);
     }
 }
+
+
+
+

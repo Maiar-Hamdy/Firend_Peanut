@@ -1,3 +1,4 @@
+﻿using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Application.Common.Transactions;
 using FriendPeanut.Application.Ports.Identity;
 using FriendPeanut.Domain.Identity;
@@ -41,11 +42,11 @@ public sealed class EfAuditRecorder(FriendPeanutDbContext dbContext) : IAuditRec
 /// </summary>
 public sealed class EfUnitOfWork(FriendPeanutDbContext dbContext) : IUnitOfWork
 {
-    public async Task SaveChangesAsync(CancellationToken cancellationToken)
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            await dbContext.SaveChangesAsync(cancellationToken);
+            return await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException exception)
         {
@@ -53,6 +54,21 @@ public sealed class EfUnitOfWork(FriendPeanutDbContext dbContext) : IUnitOfWork
                 "The account security state changed concurrently; the operation must be retried against fresh state.",
                 exception);
         }
+    }
+
+    public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        await dbContext.Database.BeginTransactionAsync(cancellationToken);
+    }
+
+    public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        await dbContext.Database.CommitTransactionAsync(cancellationToken);
+    }
+
+    public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        await dbContext.Database.RollbackTransactionAsync(cancellationToken);
     }
 
     public void ResetChangeTracker() => dbContext.ChangeTracker.Clear();

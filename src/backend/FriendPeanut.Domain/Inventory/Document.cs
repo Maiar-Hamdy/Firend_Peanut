@@ -8,13 +8,13 @@ public abstract class Document : AggregateRoot
     public string DocumentNo { get; private set; } = null!;
     public string DocumentType { get; private set; } = null!;
     public DateOnly DocumentDate { get; private set; }
-    public DocumentStatus Status { get; private set; }
+    public DocumentStatus Status { get; protected set; }
     public Guid CreatedBy { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public Guid? ApprovedBy { get; private set; }
     public DateTime? ApprovedAt { get; private set; }
     public Guid? PostedBy { get; private set; }
-    public DateTime? PostedAt { get; private set; }
+    public DateTime? PostedAt { get; protected set; }
     public string? Reason { get; private set; }
 
     protected Document() { }
@@ -62,3 +62,5 @@ public abstract class Document : AggregateRoot
         Reason = Guard.AgainstNullOrWhiteSpace(reason, nameof(reason));
     }
 }
+
+

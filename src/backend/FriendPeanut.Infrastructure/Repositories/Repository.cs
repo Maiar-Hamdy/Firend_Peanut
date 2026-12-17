@@ -1,48 +1,54 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using FriendPeanut.Domain.Common;
 using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Domain.Common;
+using FriendPeanut.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace FriendPeanut.Infrastructure.Repositories;
 
 public class Repository<T> : IRepository<T> where T : AggregateRoot
 {
-    protected readonly FriendPeanutDbContext _context;
+    protected readonly ApplicationDbContext _dbContext;
     protected readonly DbSet<T> _dbSet;
 
-    public Repository(FriendPeanutDbContext context)
+    public Repository(ApplicationDbContext dbContext)
     {
-        _context = context;
-        _dbSet = context.Set<T>();
+        _dbContext = dbContext;
+        _dbSet = dbContext.Set<T>();
     }
 
-    public async Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<T> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        return await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        var entity = await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        return entity ?? throw new InvalidOperationException($"Entity of type {typeof(T).Name} with id {id} not found.");
     }
 
-    public async Task<IReadOnlyList<T>> ListAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<T>> GetAllAsync(CancellationToken cancellationToken)
     {
-        return await _dbSet.Where(predicate).ToListAsync(cancellationToken);
+        return await _dbSet.ToListAsync(cancellationToken);
     }
 
-    public async Task AddAsync(T entity, CancellationToken cancellationToken = default)
+    public async Task AddAsync(T entity, CancellationToken cancellationToken)
     {
         await _dbSet.AddAsync(entity, cancellationToken);
     }
 
-    public void Update(T entity)
+    public Task UpdateAsync(T entity, CancellationToken cancellationToken)
     {
         _dbSet.Update(entity);
+        return Task.CompletedTask;
     }
 
-    public void Delete(T entity)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
-        _dbSet.Remove(entity);
+        var entity = await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        if (entity != null)
+        {
+            _dbSet.Remove(entity);
+        }
     }
 }

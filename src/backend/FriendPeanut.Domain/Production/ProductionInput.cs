@@ -1,27 +1,24 @@
-﻿using FriendPeanut.Domain.Common;
+﻿using System;
+using FriendPeanut.Domain.Common;
 
 namespace FriendPeanut.Domain.Production;
 
 public class ProductionInput : Entity
 {
-    public Guid StageId { get; private set; }
-    public Guid ItemId { get; private set; }
-    public Guid LotId { get; private set; }
-    public decimal QuantityBase { get; private set; }
-    public Guid? SourceOutputId { get; private set; }
+    public Guid ProductionOrderId { get; set; }
+    public Guid ItemId { get; set; }
+    public decimal Quantity { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    private ProductionInput() { }
+    // Public parameterless constructor
+    public ProductionInput() { }
 
-    public ProductionInput(Guid id, Guid stageId, Guid itemId, Guid lotId, decimal quantityBase) : base(id)
+    // Constructor with parameters
+    public ProductionInput(Guid productionOrderId, Guid itemId, decimal quantity)
     {
-        StageId = stageId;
+        ProductionOrderId = productionOrderId;
         ItemId = itemId;
-        LotId = lotId;
-        QuantityBase = Guard.AgainstZeroOrNegative(quantityBase, nameof(quantityBase));
-    }
-
-    public void LinkSourceOutput(Guid sourceOutputId)
-    {
-        SourceOutputId = sourceOutputId;
+        Quantity = quantity;
+        CreatedAt = DateTime.UtcNow;
     }
 }

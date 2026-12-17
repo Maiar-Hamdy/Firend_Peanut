@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Agriculture;
 using FriendPeanut.Domain.Common.Exceptions;
 
@@ -11,10 +11,10 @@ namespace FriendPeanut.Application.Features.Agriculture.ManageWorkUnits;
 
 public class ManageWorkUnitsHandler
 {
-    private readonly IRepository<AgriWorkUnit> _repository;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<AgriWorkUnit> _repository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ManageWorkUnitsHandler(IRepository<AgriWorkUnit> repository, IUnitOfWork unitOfWork)
+    public ManageWorkUnitsHandler(FriendPeanut.Domain.Abstractions.IRepository<AgriWorkUnit> repository, IUnitOfWork unitOfWork)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
@@ -35,3 +35,6 @@ public class ManageWorkUnitsHandler
         }
     }
 }
+
+
+

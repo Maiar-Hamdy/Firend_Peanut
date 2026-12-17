@@ -1,10 +1,10 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using FriendPeanut.Application.Common.Abstractions;
 using FriendPeanut.Application.Features.MasterData.DeactivateItem;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Inventory;
 using FriendPeanut.Domain.MasterData;
 using Moq;
@@ -25,7 +25,7 @@ public class DeactivateItemHandlerTests
         _itemRepoMock = new Mock<IRepository<Item>>();
         _balanceRepoMock = new Mock<IStockBalanceRepository>();
         _uowMock = new Mock<IUnitOfWork>();
-        _handler = new DeactivateItemHandler(_itemRepoMock.Object, _balanceRepoMock.Object, _uowMock.Object);
+        _handler = new DeactivateItemHandler(_itemRepoMock.Object, _uowMock.Object);
     }
 
     [Fact]

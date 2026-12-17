@@ -1,40 +1,20 @@
-﻿using FriendPeanut.Domain.Common;
-using FriendPeanut.Domain.Common.ValueObjects;
-using FriendPeanut.Domain.Common.Exceptions;
+﻿using System;
+using FriendPeanut.Domain.Common;
 
 namespace FriendPeanut.Domain.Inventory;
 
 public class StockDocumentLine : Entity
 {
-    public Guid StockDocumentId { get; private set; }
-    public int LineNo { get; private set; }
-    public Guid ItemId { get; private set; }
-    public Guid LotId { get; private set; }
-    public Quantity EnteredQuantity { get; private set; } = null!;
-    public Quantity BaseQuantity { get; private set; } = null!;
-    public short Direction { get; private set; }
-    public Money? UnitPrice { get; private set; }
-    public string ItemNameSnapshot { get; private set; } = null!;
+    public Guid StockDocumentId { get; set; }
+    public Guid ItemId { get; set; }
+    public decimal Quantity { get; set; }
 
-    private StockDocumentLine() { }
+    public StockDocumentLine() { }
 
-    public StockDocumentLine(
-        Guid id, Guid docId, int lineNo, Guid itemId, Guid lotId,
-        Quantity entered, Quantity baseQty, short direction, string itemName) : base(id)
+    public StockDocumentLine(Guid stockDocumentId, Guid itemId, decimal quantity)
     {
-        StockDocumentId = docId;
-        LineNo = lineNo;
+        StockDocumentId = stockDocumentId;
         ItemId = itemId;
-        LotId = lotId;
-        EnteredQuantity = entered ?? throw new DomainException("Entered quantity required.");
-        BaseQuantity = baseQty ?? throw new DomainException("Base quantity required.");
-
-        if (direction != 1 && direction != -1)
-            throw new DomainException("Direction must be 1 (In) or -1 (Out).");
-
-        Direction = direction;
-        ItemNameSnapshot = Guard.AgainstNullOrWhiteSpace(itemName, nameof(itemName));
+        Quantity = quantity;
     }
-
-    public void SetPrice(Money price) => UnitPrice = price;
 }

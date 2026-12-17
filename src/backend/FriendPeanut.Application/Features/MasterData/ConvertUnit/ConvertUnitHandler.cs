@@ -13,10 +13,10 @@ namespace FriendPeanut.Application.Features.MasterData.ConvertUnit;
 
 public class ConvertUnitHandler
 {
-    private readonly IRepository<Unit> _unitRepo;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<Unit> _unitRepo;
     private readonly UnitConversionService _conversionService;
 
-    public ConvertUnitHandler(IRepository<Unit> unitRepo)
+    public ConvertUnitHandler(FriendPeanut.Domain.Abstractions.IRepository<Unit> unitRepo)
     {
         _unitRepo = unitRepo;
         _conversionService = new UnitConversionService();
@@ -54,3 +54,5 @@ public class ConvertUnitHandler
         }
     }
 }
+
+

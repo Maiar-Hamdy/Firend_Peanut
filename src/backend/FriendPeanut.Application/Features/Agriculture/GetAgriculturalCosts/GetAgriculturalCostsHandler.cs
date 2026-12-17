@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
+using FriendPeanut.Domain.Abstractions;
 
 namespace FriendPeanut.Application.Features.Agriculture.GetAgriculturalCosts;
 
@@ -15,3 +16,5 @@ public class GetAgriculturalCostsHandler
         return Result<IReadOnlyList<AgriculturalCostDto>>.Success(new List<AgriculturalCostDto>());
     }
 }
+
+

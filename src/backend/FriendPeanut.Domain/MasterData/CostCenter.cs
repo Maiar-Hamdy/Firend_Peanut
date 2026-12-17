@@ -1,21 +1,35 @@
-﻿using FriendPeanut.Domain.Common;
+﻿using System;
+using FriendPeanut.Domain.Common;
 
 namespace FriendPeanut.Domain.MasterData;
 
 public class CostCenter : AggregateRoot
 {
-    public string Code { get; private set; } = null!;
-    public string NameAr { get; private set; } = null!;
-    public Guid? ParentId { get; private set; }
-    public bool IsActive { get; private set; }
+    public string Code { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    private CostCenter() { }
+    public CostCenter() { }
 
-    public CostCenter(Guid id, string code, string nameAr, Guid? parentId = null) : base(id)
+    public CostCenter(Guid id, string code, string name)
     {
-        Code = Guard.AgainstNullOrWhiteSpace(code, nameof(code));
-        NameAr = Guard.AgainstNullOrWhiteSpace(nameAr, nameof(nameAr));
-        ParentId = parentId;
+        Id = id;
+        Code = code;
+        Name = name;
+        Description = string.Empty;
         IsActive = true;
+        CreatedAt = DateTime.UtcNow;
+    }
+
+    public CostCenter(Guid id, string code, string name, string description)
+    {
+        Id = id;
+        Code = code;
+        Name = name;
+        Description = description;
+        IsActive = true;
+        CreatedAt = DateTime.UtcNow;
     }
 }

@@ -1,10 +1,10 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using FriendPeanut.Application.Common.Abstractions;
 using FriendPeanut.Application.Features.Manufacturing.ExecuteSortingOrder;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Inventory;
 using FriendPeanut.Domain.Production;
 using Moq;
@@ -67,13 +67,7 @@ public class ExecuteSortingOrderHandlerTests
         
         // FIXED: ProductionOrder constructor requires 6 parameters:
         // (Guid id, string documentNo, DateOnly productionDate, Guid factoryId, Guid responsibleUserId, Guid createdBy)
-        var order = new ProductionOrder(
-            orderId, 
-            "ORD-001", 
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            factoryId,
-            executedBy,
-            executedBy);  // createdBy
+        var order = new ProductionOrder(orderId, "ORD-001", factoryId, DateOnly.FromDateTime(DateTime.UtcNow), executedBy, (string?)null);
         
         _orderRepoMock.Setup(x => x.GetByIdAsync(orderId, It.IsAny<CancellationToken>())).ReturnsAsync(order);
 

@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using FriendPeanut.Application.Common.Abstractions;
 using FriendPeanut.Application.Features.Inventory.ReverseStockDocument;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Inventory;
 using Moq;
 using Xunit;
@@ -33,7 +33,7 @@ public class ReverseStockDocumentHandlerTests
         _docRepoMock.Setup(x => x.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((StockDocument?)null);
 
-        var command = new ReverseStockDocumentCommand(Guid.NewGuid(), Guid.NewGuid(), "Test reason");
+        var command = new ReverseStockDocumentCommand(Guid.NewGuid(), "DOC-001", "Test reason");
 
         // Act
         var result = await _handler.HandleAsync(command, CancellationToken.None);

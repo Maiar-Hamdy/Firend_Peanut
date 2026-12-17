@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.Inventory;
 using FriendPeanut.Domain.Production;
@@ -12,11 +12,11 @@ namespace FriendPeanut.Application.Features.Manufacturing.ExecuteSortingOrder;
 
 public class ExecuteSortingOrderHandler
 {
-    private readonly IRepository<ProductionOrder> _orderRepo;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<ProductionOrder> _orderRepo;
     private readonly IStockBalanceRepository _balanceRepo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ExecuteSortingOrderHandler(IRepository<ProductionOrder> orderRepo, IStockBalanceRepository balanceRepo, IUnitOfWork unitOfWork)
+    public ExecuteSortingOrderHandler(FriendPeanut.Domain.Abstractions.IRepository<ProductionOrder> orderRepo, IStockBalanceRepository balanceRepo, IUnitOfWork unitOfWork)
     {
         _orderRepo = orderRepo;
         _balanceRepo = balanceRepo;
@@ -72,3 +72,6 @@ public class ExecuteSortingOrderHandler
         }
     }
 }
+
+
+

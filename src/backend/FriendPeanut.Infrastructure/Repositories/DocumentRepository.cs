@@ -1,30 +1,54 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq.Expressions;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Inventory;
+using FriendPeanut.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace FriendPeanut.Infrastructure.Repositories;
 
-public class DocumentRepository : IDocumentRepository
+public class DocumentRepository : IRepository<Document>
 {
-    public Task<Document?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException("TODO: Implement DocumentRepository");
+    protected readonly ApplicationDbContext _dbContext;
+    protected readonly DbSet<Document> _dbSet;
 
-    public Task<IReadOnlyList<Document>> ListAsync(Expression<Func<Document, bool>> predicate, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException("TODO: Implement DocumentRepository");
+    public DocumentRepository(ApplicationDbContext dbContext)
+    {
+        _dbContext = dbContext;
+        _dbSet = dbContext.Set<Document>();
+    }
 
-    public Task AddAsync(Document entity, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException("TODO: Implement DocumentRepository");
+    public async Task<Document> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var entity = await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        return entity ?? throw new InvalidOperationException($"Document with id {id} not found.");
+    }
 
-    public void Update(Document entity)
-        => throw new NotImplementedException("TODO: Implement DocumentRepository");
+    public async Task<IEnumerable<Document>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        return await _dbSet.ToListAsync(cancellationToken);
+    }
 
-    public void Delete(Document entity)
-        => throw new NotImplementedException("TODO: Implement DocumentRepository");
+    public async Task AddAsync(Document entity, CancellationToken cancellationToken)
+    {
+        await _dbSet.AddAsync(entity, cancellationToken);
+    }
 
-    public Task<bool> IsDocumentNoUniqueAsync(string documentNo, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException("TODO: Implement DocumentRepository");
+    public Task UpdateAsync(Document entity, CancellationToken cancellationToken)
+    {
+        _dbSet.Update(entity);
+        return Task.CompletedTask;
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var entity = await _dbSet.FindAsync(new object[] { id }, cancellationToken);
+        if (entity != null)
+        {
+            _dbSet.Remove(entity);
+        }
+    }
 }

@@ -1,10 +1,10 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
 using FriendPeanut.Domain.Agriculture;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.Common.ValueObjects;
 
@@ -12,10 +12,10 @@ namespace FriendPeanut.Application.Features.Agriculture.ManageTransport;
 
 public class ManageTransportHandler
 {
-    private readonly IRepository<TransportTrip> _repository;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<TransportTrip> _repository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ManageTransportHandler(IRepository<TransportTrip> repository, IUnitOfWork unitOfWork)
+    public ManageTransportHandler(FriendPeanut.Domain.Abstractions.IRepository<TransportTrip> repository, IUnitOfWork unitOfWork)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
@@ -42,3 +42,6 @@ public class ManageTransportHandler
         }
     }
 }
+
+
+

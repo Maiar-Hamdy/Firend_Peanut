@@ -1,4 +1,4 @@
-using FriendPeanut.Application.Common.Transactions;
+﻿using FriendPeanut.Application.Common.Transactions;
 using FriendPeanut.Application.Ports.Identity;
 using FriendPeanut.Domain.Identity;
 
@@ -197,3 +197,5 @@ public sealed class LoginHandler
     internal static string NormalizeLogin(string? login) =>
         string.IsNullOrWhiteSpace(login) ? string.Empty : login.Trim().ToUpperInvariant();
 }
+
+

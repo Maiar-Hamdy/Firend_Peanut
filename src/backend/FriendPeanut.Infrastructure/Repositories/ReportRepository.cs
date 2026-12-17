@@ -19,19 +19,18 @@ public class ReportRepository : IReportRepository
     public async Task<IReadOnlyList<Factory1ProductionRecord>> GetFactory1ProductionReportAsync(
         DateOnly fromDate, DateOnly toDate, Guid? factoryId, CancellationToken ct = default)
     {
-        var from = fromDate.ToDateTime(TimeOnly.MinValue);
-        var to = toDate.ToDateTime(TimeOnly.MaxValue);
-
+        var fromDateTime = fromDate.ToDateTime(TimeOnly.MinValue);
+        var toDateTime = toDate.ToDateTime(TimeOnly.MaxValue);
         var query = _dbContext.ProductionOrders
-            .Where(o => o.CreatedAt >= from && o.CreatedAt <= to);
+            .Where(o => o.DocumentDate >= fromDate && o.DocumentDate <= toDate);
 
         if (factoryId.HasValue)
             query = query.Where(o => o.FactoryId == factoryId.Value);
 
         var records = await query
-            .OrderByDescending(o => o.CreatedAt)
+            .OrderByDescending(o => o.DocumentDate)
             .Select(o => new Factory1ProductionRecord(
-                DateOnly.FromDateTime(o.CreatedAt),
+                o.DocumentDate,
                 o.DocumentNo,
                 "Raw Material", 0m, "Final Product", 0m, 0m, 0m
             ))
@@ -43,11 +42,10 @@ public class ReportRepository : IReportRepository
     public async Task<IReadOnlyList<ReceiptsIssuesRecord>> GetReceiptsIssuesReportAsync(
         DateOnly fromDate, DateOnly toDate, Guid? itemId, Guid? warehouseId, CancellationToken ct = default)
     {
-        var from = fromDate.ToDateTime(TimeOnly.MinValue);
-        var to = toDate.ToDateTime(TimeOnly.MaxValue);
-
+        var fromDateTime = fromDate.ToDateTime(TimeOnly.MinValue);
+        var toDateTime = toDate.ToDateTime(TimeOnly.MaxValue);
         var query = _dbContext.StockDocuments
-            .Where(d => d.CreatedAt >= from && d.CreatedAt <= to);
+            .Where(d => d.DocumentDate >= fromDate && d.DocumentDate <= toDate);
 
         if (itemId.HasValue)
             query = query.Where(d => d.Lines.Any(l => l.ItemId == itemId.Value));
@@ -57,7 +55,7 @@ public class ReportRepository : IReportRepository
         // Real projection: joins documents with lines and items
         var records = await query
             .SelectMany(d => d.Lines.Select(l => new ReceiptsIssuesRecord(
-                d.CreatedAt,
+                d.DocumentDate.ToDateTime(TimeOnly.MinValue),
                 d.DocumentNo,
                 d.DocumentType.ToString(),
                 "ITEM", // Would join with Item table
@@ -100,3 +98,10 @@ public class ReportRepository : IReportRepository
         return records.AsReadOnly();
     }
 }
+
+
+
+
+
+
+

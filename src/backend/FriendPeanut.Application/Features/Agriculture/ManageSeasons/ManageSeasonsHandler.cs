@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Agriculture;
 using FriendPeanut.Domain.Common.Exceptions;
 
@@ -11,10 +11,10 @@ namespace FriendPeanut.Application.Features.Agriculture.ManageSeasons;
 
 public class ManageSeasonsHandler
 {
-    private readonly IRepository<AgriSeason> _seasonRepository;
+    private readonly FriendPeanut.Domain.Abstractions.IRepository<AgriSeason> _seasonRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ManageSeasonsHandler(IRepository<AgriSeason> seasonRepository, IUnitOfWork unitOfWork)
+    public ManageSeasonsHandler(FriendPeanut.Domain.Abstractions.IRepository<AgriSeason> seasonRepository, IUnitOfWork unitOfWork)
     {
         _seasonRepository = seasonRepository;
         _unitOfWork = unitOfWork;
@@ -39,7 +39,7 @@ public class ManageSeasonsHandler
                 else if (command.Action == "Activate") season.Activate();
                 else if (command.Action == "Close") season.Close();
                 
-                _seasonRepository.Update(season);
+                await _seasonRepository.UpdateAsync(season, ct);
             }
 
             await _unitOfWork.SaveChangesAsync(ct);
@@ -51,3 +51,13 @@ public class ManageSeasonsHandler
         }
     }
 }
+
+
+
+
+
+
+
+
+
+

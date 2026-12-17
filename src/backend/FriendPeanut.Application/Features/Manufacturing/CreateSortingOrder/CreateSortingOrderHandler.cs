@@ -1,46 +1,51 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
-using FriendPeanut.Application.Common.Abstractions;
-using FriendPeanut.Domain.Abstractions;
-using FriendPeanut.Domain.Common.Exceptions;
 using FriendPeanut.Domain.Production;
 
 namespace FriendPeanut.Application.Features.Manufacturing.CreateSortingOrder;
 
-public class CreateSortingOrderHandler
+public record CreateSortingOrderCommand(
+    Guid FactoryId,
+    Guid WarehouseId,
+    string? Notes,
+    string ResponsibleUserId,
+    string CreatedBy
+);
+
+public class CreateSortingOrderHandler : ICommandHandler<CreateSortingOrderCommand, Result<Guid>>
 {
-    private readonly IRepository<ProductionOrder> _orderRepository;
+    private readonly IRepository<ProductionOrder> _repo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreateSortingOrderHandler(IRepository<ProductionOrder> orderRepository, IUnitOfWork unitOfWork)
+    public CreateSortingOrderHandler(IRepository<ProductionOrder> repo, IUnitOfWork unitOfWork)
     {
-        _orderRepository = orderRepository;
+        _repo = repo;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<Guid>> HandleAsync(CreateSortingOrderCommand command, CancellationToken ct)
+    public async Task<Result<Guid>> HandleAsync(CreateSortingOrderCommand command, CancellationToken cancellationToken)
     {
-        try
-        {
-            var orderId = Guid.NewGuid();
-            var order = new ProductionOrder(
-                orderId, 
-                $"SORT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8]}", 
-                command.DocumentDate, 
-                command.CreatedBy, 
-                command.FactoryId, 
-                command.ResponsibleUserId);
+        var orderId = Guid.NewGuid();
+        var orderNumber = $"SORT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8)}";
+        var orderDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        var notes = command.Notes ?? string.Empty;
 
-            await _orderRepository.AddAsync(order, ct);
-            await _unitOfWork.SaveChangesAsync(ct);
+        var order = new ProductionOrder(
+            orderId,
+            orderNumber,
+            command.FactoryId,
+            orderDate,
+            command.WarehouseId,
+            notes
+        );
 
-            return Result<Guid>.Success(orderId);
-        }
-        catch (DomainException ex)
-        {
-            return Result<Guid>.Failure(ex.Message);
-        }
+        await _repo.AddAsync(order, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return Result<Guid>.Success(orderId);
     }
 }

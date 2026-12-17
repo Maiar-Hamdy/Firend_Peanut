@@ -1,63 +1,42 @@
-﻿using System;
-using System.Threading;
+﻿using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore.Storage;
-using FriendPeanut.Application.Common.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using FriendPeanut.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace FriendPeanut.Infrastructure.Repositories;
 
-public class UnitOfWork : IUnitOfWork, IDisposable
+public class UnitOfWork : IUnitOfWork
 {
-    private readonly FriendPeanutDbContext _context;
-    private IDbContextTransaction? _currentTransaction;
-    private bool _disposed;
+    private readonly ApplicationDbContext _dbContext;
 
-    public UnitOfWork(FriendPeanutDbContext context)
+    public UnitOfWork(ApplicationDbContext dbContext)
     {
-        _context = context;
+        _dbContext = dbContext;
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.SaveChangesAsync(cancellationToken);
+        return await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
-        if (_currentTransaction != null) return;
-        _currentTransaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+        await _dbContext.Database.BeginTransactionAsync(cancellationToken);
     }
 
     public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
     {
-        try
-        {
-            await _context.SaveChangesAsync(cancellationToken);
-            if (_currentTransaction != null)
-            {
-                await _currentTransaction.CommitAsync(cancellationToken);
-            }
-        }
-        catch
-        {
-            await RollbackTransactionAsync(cancellationToken);
-            throw;
-        }
+        await _dbContext.Database.CommitTransactionAsync(cancellationToken);
     }
 
     public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
     {
-        if (_currentTransaction != null)
-        {
-            await _currentTransaction.RollbackAsync(cancellationToken);
-        }
+        await _dbContext.Database.RollbackTransactionAsync(cancellationToken);
     }
 
-    public void Dispose()
+    public void ResetChangeTracker()
     {
-        if (_disposed) return;
-        _currentTransaction?.Dispose();
-        _context.Dispose();
-        _disposed = true;
+        _dbContext.ChangeTracker.Clear();
     }
 }

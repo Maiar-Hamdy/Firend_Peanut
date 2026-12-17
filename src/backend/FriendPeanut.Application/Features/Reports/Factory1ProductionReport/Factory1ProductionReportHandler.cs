@@ -46,3 +46,5 @@ public class Factory1ProductionReportHandler
         return Result<IReadOnlyList<Factory1ProductionReportDto>>.Success(dtos.AsReadOnly());
     }
 }
+
+

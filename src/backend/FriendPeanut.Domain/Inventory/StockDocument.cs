@@ -1,38 +1,41 @@
-﻿using FriendPeanut.Domain.Common;
-using FriendPeanut.Domain.Common.Exceptions;
+﻿using System;
+using System.Collections.Generic;
+using FriendPeanut.Domain.Common;
 
 namespace FriendPeanut.Domain.Inventory;
 
-public class StockDocument : Document
+public enum StockDocumentType { Issue, Receipt, Transfer }
+
+public class StockDocument : AggregateRoot
 {
-    public string MovementType { get; private set; } = null!;
-    public Guid WarehouseId { get; private set; }
-    public Guid? CounterWarehouseId { get; private set; }
-    public Guid? PartyId { get; private set; }
+    public StockDocumentType DocumentType { get; set; }
+    public Guid ReferenceId { get; set; }
+    public string ReferenceType { get; set; } = string.Empty;
+    public Guid WarehouseId { get; set; }
+    public DateOnly DocumentDate { get; set; }
+    public DocumentStatus Status { get; set; }
+    public string DocumentNo { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public virtual ICollection<StockDocumentLine> Lines { get; set; } = new List<StockDocumentLine>();
 
-    private readonly List<StockDocumentLine> _lines = new();
-    public IReadOnlyCollection<StockDocumentLine> Lines => _lines.AsReadOnly();
+    public StockDocument() { }
 
-    private StockDocument() { }
-
-    public StockDocument(Guid id, string documentNo, DateOnly documentDate, Guid createdBy, string movementType, Guid warehouseId)
-        : base(id, documentNo, "STOCK", documentDate, createdBy)
+    public StockDocument(
+        Guid id,
+        StockDocumentType documentType,
+        Guid referenceId,
+        string referenceType,
+        Guid warehouseId,
+        DateOnly documentDate)
     {
-        MovementType = Guard.AgainstNullOrWhiteSpace(movementType, nameof(movementType));
+        Id = id;
+        DocumentType = documentType;
+        ReferenceId = referenceId;
+        ReferenceType = referenceType;
         WarehouseId = warehouseId;
-    }
-
-    public void AddLine(StockDocumentLine line)
-    {
-        if (Status != DocumentStatus.Draft)
-            throw new BusinessRuleViolationException("Cannot add lines to non-Draft document.");
-        _lines.Add(line);
-    }
-
-    public void SetTransferDestination(Guid counterWarehouseId)
-    {
-        if (MovementType != "TRANSFER")
-            throw new BusinessRuleViolationException("Only TRANSFER documents can have a counter warehouse.");
-        CounterWarehouseId = counterWarehouseId;
+        DocumentDate = documentDate;
+        Status = DocumentStatus.Draft;
+        DocumentNo = $"SD-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        CreatedAt = DateTime.UtcNow;
     }
 }

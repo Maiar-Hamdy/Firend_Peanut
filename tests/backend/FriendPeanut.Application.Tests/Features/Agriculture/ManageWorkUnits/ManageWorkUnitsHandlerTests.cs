@@ -1,9 +1,9 @@
-﻿using System;
+﻿using FriendPeanut.Domain.Abstractions;
+using FriendPeanut.Application.Common.Transactions;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
-using FriendPeanut.Application.Common.Abstractions;
 using FriendPeanut.Application.Features.Agriculture.ManageWorkUnits;
-using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Agriculture;
 using Moq;
 using Xunit;
@@ -38,7 +38,7 @@ public class ManageWorkUnitsHandlerTests
     public async Task HandleAsync_WithInvalidArea_ShouldFail(decimal invalidArea)
     {
         var command = new ManageWorkUnitsCommand(Guid.NewGuid(), Guid.NewGuid(), "WU-001", "وحدة عمل", invalidArea, "Create");
-        await Assert.ThrowsAsync<Domain.Common.Exceptions.DomainException>(
+        await Assert.ThrowsAsync<global::FriendPeanut.Domain.Common.Exceptions.DomainException>(
             () => _handler.HandleAsync(command, CancellationToken.None));
     }
 }

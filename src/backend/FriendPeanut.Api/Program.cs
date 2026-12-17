@@ -11,8 +11,8 @@ builder.Host.UseDefaultServiceProvider(options => {
     options.ValidateOnBuild = false;
 });
 
-builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddApplication();
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddApplicationServices();
 builder.Services.AddControllers().AddJsonOptions(opt => {
     opt.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
 });
@@ -22,6 +22,13 @@ builder.Services.AddSwaggerGen(c => {
 });
 builder.Services.AddCors(opt => opt.AddPolicy("AllowAll", p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("reports.view", policy => policy.RequireAuthenticatedUser());
+    options.AddPolicy("stock.count.create", policy => policy.RequireAuthenticatedUser());
+    options.AddPolicy("agriculture.harvest.receive", policy => policy.RequireAuthenticatedUser());
+});
 var app = builder.Build();
 
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
@@ -51,3 +58,6 @@ Console.WriteLine("║  🏥 Health:      http://localhost:5185/api/v1/health   
 Console.WriteLine("╚══════════════════════════════════════════════════════════════════════╝\n");
 
 app.Run();
+
+
+
