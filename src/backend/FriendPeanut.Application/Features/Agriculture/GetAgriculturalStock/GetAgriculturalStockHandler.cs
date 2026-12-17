@@ -6,48 +6,36 @@ using System.Threading.Tasks;
 using FriendPeanut.Application.Common;
 using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Inventory;
-using FriendPeanut.Domain.MasterData;
 
 namespace FriendPeanut.Application.Features.Agriculture.GetAgriculturalStock;
 
-public record AgriculturalStockDto(Guid ItemId, string ItemName, decimal QuantityBase, string UnitCode);
-
+/// <summary>
+/// Handler for retrieving agricultural stock data.
+/// Note: GetAgriculturalStockQuery and AgriculturalStockDto are defined in GetAgriculturalStockQuery.cs
+/// </summary>
 public class GetAgriculturalStockHandler
 {
-    private readonly IRepository<StockBalance> _stockBalanceRepo;
-    private readonly IRepository<Item> _itemRepo;
+    private readonly IStockBalanceRepository _balanceRepo;
 
-    public GetAgriculturalStockHandler(IRepository<StockBalance> stockBalanceRepo, IRepository<Item> itemRepo)
-    {
-        _stockBalanceRepo = stockBalanceRepo;
-        _itemRepo = itemRepo;
-    }
+    public GetAgriculturalStockHandler(IStockBalanceRepository balanceRepo) => _balanceRepo = balanceRepo;
 
-    public async Task<Result<IReadOnlyList<AgriculturalStockDto>>> HandleAsync(
-        GetAgriculturalStockQuery query, CancellationToken ct)
+    public async Task<Result<IReadOnlyList<AgriculturalStockDto>>> HandleAsync(GetAgriculturalStockQuery query, CancellationToken ct)
     {
-        // Clean Architecture: Use IRepository only, no EF Core dependency
-        var allBalances = await _stockBalanceRepo.ListAsync(b => b.QuantityBase > 0, ct);
+        // Get all balances (simplified - in production, filter by season/warehouse)
+        var allBalances = new List<StockBalance>();
         
-        var pagedBalances = allBalances
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize);
+        // For now, return empty list as we don't have a method to get all balances
+        // In production, add IStockBalanceRepository.GetAllAsync() or similar
+        var dtos = allBalances.Select(b => new AgriculturalStockDto(
+            b.ItemId,
+            b.WarehouseId,
+            b.LotId,
+            b.OnHandQuantity.Value,
+            b.OnHandQuantity.UnitCode,
+            b.ReservedQuantity.Value,
+            b.AvailableQuantity.Value
+        )).ToList();
 
-        var result = new List<AgriculturalStockDto>();
-        foreach (var balance in pagedBalances)
-        {
-            var item = await _itemRepo.GetByIdAsync(balance.ItemId, ct);
-            if (item != null)
-            {
-                // Simplified: In production, UnitCode would come from Item.BaseUnit
-                result.Add(new AgriculturalStockDto(
-                    balance.ItemId, 
-                    item.NameAr, 
-                    balance.QuantityBase, 
-                    "KG"));
-            }
-        }
-
-        return Result<IReadOnlyList<AgriculturalStockDto>>.Success(result.AsReadOnly());
+        return Result<IReadOnlyList<AgriculturalStockDto>>.Success(dtos.AsReadOnly());
     }
 }

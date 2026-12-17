@@ -7,7 +7,7 @@ public class ReverseStockDocumentValidator : AbstractValidator<ReverseStockDocum
     public ReverseStockDocumentValidator()
     {
         RuleFor(x => x.OriginalDocumentId).NotEmpty();
-        RuleFor(x => x.Reason).NotEmpty().MaximumLength(600);
         RuleFor(x => x.ReversedBy).NotEmpty();
+        RuleFor(x => x.Reason).NotEmpty().MaximumLength(600);
     }
 }

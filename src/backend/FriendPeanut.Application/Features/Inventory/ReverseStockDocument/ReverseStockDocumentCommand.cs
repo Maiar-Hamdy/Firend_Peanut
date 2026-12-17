@@ -2,8 +2,4 @@
 
 namespace FriendPeanut.Application.Features.Inventory.ReverseStockDocument;
 
-public record ReverseStockDocumentCommand(
-    Guid OriginalDocumentId,
-    string Reason,
-    Guid ReversedBy
-);
+public record ReverseStockDocumentCommand(Guid OriginalDocumentId, Guid ReversedBy, string Reason);

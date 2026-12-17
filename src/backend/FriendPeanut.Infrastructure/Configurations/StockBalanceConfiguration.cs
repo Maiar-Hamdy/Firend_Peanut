@@ -4,22 +4,53 @@ using FriendPeanut.Domain.Inventory;
 
 namespace FriendPeanut.Infrastructure.Configurations;
 
-public class StockBalanceConfiguration : BaseEntityConfiguration<StockBalance>
+/// <summary>
+/// EF Core configuration for StockBalance entity.
+/// Aligned with new StockBalance structure using Value Objects.
+/// </summary>
+public class StockBalanceConfiguration : IEntityTypeConfiguration<StockBalance>
 {
-    public override void Configure(EntityTypeBuilder<StockBalance> builder)
+    public void Configure(EntityTypeBuilder<StockBalance> builder)
     {
-        base.Configure(builder);
         builder.ToTable("stock_balances", "friend_peanut");
 
-        builder.Property(b => b.QuantityBase)
-               .HasColumnType("numeric(18,3)")
-               .HasColumnName("quantity_base");
+        // Primary key
+        builder.HasKey(b => b.Id);
 
+        // Foreign keys
+        builder.Property(b => b.ItemId).HasColumnName("item_id").IsRequired();
+        builder.Property(b => b.WarehouseId).HasColumnName("warehouse_id").IsRequired();
+        builder.Property(b => b.LotId).HasColumnName("lot_id");
+
+        // Value Object: OnHandQuantity (Complex Type)
+        builder.OwnsOne(b => b.OnHandQuantity, q =>
+        {
+            q.Property(p => p.Value).HasColumnName("on_hand_quantity").HasColumnType("numeric(18,3)").IsRequired();
+            q.Property(p => p.UnitCode).HasColumnName("on_hand_unit_code").HasMaxLength(20).IsRequired();
+        });
+
+        // Value Object: ReservedQuantity (Complex Type)
+        builder.OwnsOne(b => b.ReservedQuantity, q =>
+        {
+            q.Property(p => p.Value).HasColumnName("reserved_quantity").HasColumnType("numeric(18,3)").HasDefaultValue(0m);
+            q.Property(p => p.UnitCode).HasColumnName("reserved_unit_code").HasMaxLength(20);
+        });
+
+        // AvailableQuantity is a computed property (not mapped)
+        builder.Ignore(b => b.AvailableQuantity);
+
+        // Domain events are transient (not persisted)
+        builder.Ignore(b => b.DomainEvents);
+
+        // Indexes for performance
         builder.HasIndex(b => new { b.ItemId, b.WarehouseId, b.LotId })
-               .IsUnique()
-               .HasDatabaseName("ux_stock_balances_item_warehouse_lot");
+            .IsUnique()
+            .HasDatabaseName("IX_stock_balances_item_warehouse_lot");
 
-        builder.Property(b => b.NegativeOverrideAuthorized).HasColumnName("negative_override_authorized");
-        builder.Property(b => b.NegativeOverrideReason).HasMaxLength(600).HasColumnName("negative_override_reason");
+        builder.HasIndex(b => b.ItemId)
+            .HasDatabaseName("IX_stock_balances_item_id");
+
+        builder.HasIndex(b => b.WarehouseId)
+            .HasDatabaseName("IX_stock_balances_warehouse_id");
     }
 }

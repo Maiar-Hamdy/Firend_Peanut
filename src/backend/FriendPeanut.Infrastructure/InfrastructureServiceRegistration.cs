@@ -6,6 +6,7 @@ using FriendPeanut.Application.Ports.Identity;
 using FriendPeanut.Domain.Abstractions;
 using FriendPeanut.Domain.Inventory;
 using FriendPeanut.Infrastructure.Repositories;
+using FriendPeanut.Infrastructure.Seed;
 
 namespace FriendPeanut.Infrastructure;
 
@@ -19,25 +20,23 @@ public static class InfrastructureServiceRegistration
         services.AddDbContext<FriendPeanutDbContext>(options =>
             options.UseNpgsql(connectionString, npgsqlOptions =>
             {
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 3,
-                    maxRetryDelay: System.TimeSpan.FromSeconds(5),
-                    errorCodesToAdd: null);
+                npgsqlOptions.EnableRetryOnFailure(3, System.TimeSpan.FromSeconds(5), null);
             }));
 
-        // Register Unit of Work
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-        // Register Generic Repository
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-
-        // Register Specific Repositories
+        
+        // Specific Repositories
         services.AddScoped<IStockBalanceRepository, StockBalanceRepository>();
         services.AddScoped<IDocumentRepository, DocumentRepository>();
+        services.AddScoped<IReportRepository, ReportRepository>();
 
-        // Register Identity Stores
+        // Identity Stores
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<ISessionStore, SessionStore>();
+
+        // Seeder
+        services.AddScoped<DatabaseSeeder>();
 
         return services;
     }

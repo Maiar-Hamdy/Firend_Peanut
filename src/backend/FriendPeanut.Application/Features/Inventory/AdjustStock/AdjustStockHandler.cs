@@ -11,12 +11,12 @@ namespace FriendPeanut.Application.Features.Inventory.AdjustStock;
 
 public class AdjustStockHandler
 {
-    private readonly IStockBalanceRepository _stockBalanceRepository;
+    private readonly IStockBalanceRepository _balanceRepo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public AdjustStockHandler(IStockBalanceRepository stockBalanceRepository, IUnitOfWork unitOfWork)
+    public AdjustStockHandler(IStockBalanceRepository balanceRepo, IUnitOfWork unitOfWork)
     {
-        _stockBalanceRepository = stockBalanceRepository;
+        _balanceRepo = balanceRepo;
         _unitOfWork = unitOfWork;
     }
 
@@ -25,27 +25,32 @@ public class AdjustStockHandler
         await _unitOfWork.BeginTransactionAsync(ct);
         try
         {
-            await _stockBalanceRepository.LockBalanceForUpdateAsync(command.ItemId, command.WarehouseId, command.LotId, ct);
+            await _balanceRepo.LockBalanceForUpdateAsync(command.ItemId, command.WarehouseId, command.LotId, ct);
+            var balance = await _balanceRepo.GetByItemWarehouseLotAsync(command.ItemId, command.WarehouseId, command.LotId, ct);
             
-            var balance = await _stockBalanceRepository.GetByItemWarehouseLotAsync(
-                command.ItemId, command.WarehouseId, command.LotId, ct);
-
             if (balance == null)
-                return Result.Failure("Stock balance not found for this item/lot/warehouse.");
-
-            if (command.QuantityDelta > 0)
             {
-                balance.AddQuantity(command.QuantityDelta);
+                if (command.AdjustmentAmount < 0)
+                    return Result.Failure("Cannot adjust negative amount on non-existent balance.");
+                
+                balance = new StockBalance(Guid.NewGuid(), command.ItemId, command.WarehouseId, command.LotId, command.AdjustmentAmount);
+                await _balanceRepo.AddAsync(balance, ct);
             }
             else
             {
-                balance.DeductQuantity(Math.Abs(command.QuantityDelta), command.AllowNegative, command.Reason);
+                // FIXED: Use new signature with changedBy and reason
+                if (command.AdjustmentAmount > 0)
+                {
+                    balance.AddQuantity(command.AdjustmentAmount, command.AdjustedBy, command.Reason ?? "Stock adjustment");
+                }
+                else if (command.AdjustmentAmount < 0)
+                {
+                    balance.DeductQuantity(Math.Abs(command.AdjustmentAmount), command.AdjustedBy, command.Reason ?? "Stock adjustment");
+                }
             }
 
-            _stockBalanceRepository.Update(balance);
             await _unitOfWork.SaveChangesAsync(ct);
             await _unitOfWork.CommitTransactionAsync(ct);
-
             return Result.Success();
         }
         catch (DomainException ex)

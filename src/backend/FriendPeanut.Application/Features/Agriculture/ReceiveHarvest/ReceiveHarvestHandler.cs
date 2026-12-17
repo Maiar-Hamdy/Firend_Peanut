@@ -12,17 +12,20 @@ namespace FriendPeanut.Application.Features.Agriculture.ReceiveHarvest;
 
 public class ReceiveHarvestHandler
 {
-    private readonly IRepository<HarvestReceipt> _receiptRepository;
-    private readonly IStockBalanceRepository _stockBalanceRepository;
+    private readonly IRepository<HarvestReceipt> _harvestRepo;
+    private readonly IRepository<StockDocument> _docRepo;
+    private readonly IStockBalanceRepository _balanceRepo;
     private readonly IUnitOfWork _unitOfWork;
 
     public ReceiveHarvestHandler(
-        IRepository<HarvestReceipt> receiptRepository,
-        IStockBalanceRepository stockBalanceRepository,
+        IRepository<HarvestReceipt> harvestRepo,
+        IRepository<StockDocument> docRepo,
+        IStockBalanceRepository balanceRepo,
         IUnitOfWork unitOfWork)
     {
-        _receiptRepository = receiptRepository;
-        _stockBalanceRepository = stockBalanceRepository;
+        _harvestRepo = harvestRepo;
+        _docRepo = docRepo;
+        _balanceRepo = balanceRepo;
         _unitOfWork = unitOfWork;
     }
 
@@ -32,31 +35,32 @@ public class ReceiveHarvestHandler
         try
         {
             var receiptId = Guid.NewGuid();
-            var receipt = new HarvestReceipt(
-                receiptId, $"HARV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8]}", 
-                DateOnly.FromDateTime(DateTime.UtcNow), command.CreatedBy,
-                command.AgriStageId, command.ItemId, command.LotId, command.QuantityBase, command.WarehouseId);
+            var receiptNo = "HRV-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+            var receipt = new HarvestReceipt(receiptId, receiptNo, command.HarvestDate, command.SeasonId, command.WorkUnitId, command.ItemId, command.LotId, command.QuantityBase, command.ReceivedBy);
+            await _harvestRepo.AddAsync(receipt, ct);
 
-            await _receiptRepository.AddAsync(receipt, ct);
+            var docId = Guid.NewGuid();
+            // FIXED: Use DateOnly directly instead of DateTime
+            var docDate = command.HarvestDate;
+            var stockDoc = new StockDocument(docId, "HARV-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"), docDate, command.WarehouseId, "Harvest Receipt Inbound", command.ReceivedBy);
+            await _docRepo.AddAsync(stockDoc, ct);
+
+            await _balanceRepo.LockBalanceForUpdateAsync(command.ItemId, command.WarehouseId, command.LotId, ct);
+            var balance = await _balanceRepo.GetByItemWarehouseLotAsync(command.ItemId, command.WarehouseId, command.LotId, ct);
             
-            // Update Stock Balance
-            var balance = await _stockBalanceRepository.GetByItemWarehouseLotAsync(
-                command.ItemId, command.WarehouseId, command.LotId, ct);
-                
             if (balance == null)
             {
-                // Assume BaseUnitId is fetched from Item, simplified here
-                balance = new StockBalance(Guid.NewGuid(), command.ItemId, command.WarehouseId, command.LotId, Guid.Empty);
-                await _stockBalanceRepository.AddAsync(balance, ct);
+                balance = new StockBalance(Guid.NewGuid(), command.ItemId, command.WarehouseId, command.LotId, command.QuantityBase);
+                await _balanceRepo.AddAsync(balance, ct);
             }
-            
-            balance.AddQuantity(command.QuantityBase);
-            _stockBalanceRepository.Update(balance);
+            else
+            {
+                balance.AddQuantity(command.QuantityBase, command.ReceivedBy, "Harvest receipt");
+            }
 
             await _unitOfWork.SaveChangesAsync(ct);
             await _unitOfWork.CommitTransactionAsync(ct);
-            
-            return Result<Guid>.Success(receiptId);
+            return Result<Guid>.Success(docId);
         }
         catch (DomainException ex)
         {

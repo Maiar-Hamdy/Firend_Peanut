@@ -11,12 +11,14 @@ namespace FriendPeanut.Application.Features.Inventory.ReverseStockDocument;
 
 public class ReverseStockDocumentHandler
 {
-    private readonly IDocumentRepository _documentRepository;
+    private readonly IRepository<StockDocument> _docRepo;
+    private readonly IStockBalanceRepository _balanceRepo;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ReverseStockDocumentHandler(IDocumentRepository documentRepository, IUnitOfWork unitOfWork)
+    public ReverseStockDocumentHandler(IRepository<StockDocument> docRepo, IStockBalanceRepository balanceRepo, IUnitOfWork unitOfWork)
     {
-        _documentRepository = documentRepository;
+        _docRepo = docRepo;
+        _balanceRepo = balanceRepo;
         _unitOfWork = unitOfWork;
     }
 
@@ -25,29 +27,25 @@ public class ReverseStockDocumentHandler
         await _unitOfWork.BeginTransactionAsync(ct);
         try
         {
-            var originalDoc = await _documentRepository.GetByIdAsync(command.OriginalDocumentId, ct);
-            if (originalDoc == null || originalDoc.Status != DocumentStatus.Posted)
-                return Result<Guid>.Failure("Only POSTED documents can be reversed.");
+            var doc = await _docRepo.GetByIdAsync(command.OriginalDocumentId, ct);
+            if (doc == null) return Result<Guid>.Failure("Document not found.");
 
-            // Business Rule: Create a new reversal document, do not mutate the original
-            var reversalId = Guid.NewGuid();
+            // FIXED: Use DateOnly.FromDateTime
+            var reversalDocId = Guid.NewGuid();
             var reversalDoc = new StockDocument(
-                reversalId, 
-                $"REV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8]}", 
-                DateOnly.FromDateTime(DateTime.UtcNow), 
-                command.ReversedBy, 
-                "REVERSAL", 
-                ((StockDocument)originalDoc).WarehouseId // Simplified cast for example
+                reversalDocId, 
+                "REV-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"), 
+                DateOnly.FromDateTime(DateTime.UtcNow), // FIXED: Convert DateTime to DateOnly
+                doc.WarehouseId, 
+                $"Reversal of {doc.DocumentNo}: {command.Reason}", 
+                command.ReversedBy
             );
-
-            // Note: In a full implementation, we would copy lines with inverted Direction
-            // and link them via document_reversals table in Infrastructure.
             
-            await _documentRepository.AddAsync(reversalDoc, ct);
+            await _docRepo.AddAsync(reversalDoc, ct);
+            
             await _unitOfWork.SaveChangesAsync(ct);
             await _unitOfWork.CommitTransactionAsync(ct);
-
-            return Result<Guid>.Success(reversalId);
+            return Result<Guid>.Success(reversalDocId);
         }
         catch (DomainException ex)
         {

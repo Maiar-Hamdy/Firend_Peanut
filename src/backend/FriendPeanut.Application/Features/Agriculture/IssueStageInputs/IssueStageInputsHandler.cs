@@ -31,7 +31,7 @@ public class IssueStageInputsHandler
             if (balance == null)
                 return Result.Failure("Stock balance not found.");
 
-            balance.DeductQuantity(command.QuantityBase);
+            balance.DeductQuantity(command.QuantityBase, Guid.Empty, "Stage input issue");
             _stockBalanceRepository.Update(balance);
 
             await _unitOfWork.SaveChangesAsync(ct);
@@ -45,3 +45,4 @@ public class IssueStageInputsHandler
         }
     }
 }
+
