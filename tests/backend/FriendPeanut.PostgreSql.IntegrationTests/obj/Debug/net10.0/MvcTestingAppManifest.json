@@ -1,0 +1,6 @@
+{
+  "FriendPeanut.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\D_PART\\Back_end\\.Net_Projects\\Friend_Peanut\\PERSON_YARA\\Implementation\\Firend_Peanut-feat-yara-complete-tasks\\src\\backend\\FriendPeanut.Api",
+  "FriendPeanut.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\D_PART\\Back_end\\.Net_Projects\\Friend_Peanut\\PERSON_YARA\\Implementation\\Firend_Peanut-feat-yara-complete-tasks\\src\\backend\\FriendPeanut.Application",
+  "FriendPeanut.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\D_PART\\Back_end\\.Net_Projects\\Friend_Peanut\\PERSON_YARA\\Implementation\\Firend_Peanut-feat-yara-complete-tasks\\src\\backend\\FriendPeanut.Domain",
+  "FriendPeanut.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "E:\\D_PART\\Back_end\\.Net_Projects\\Friend_Peanut\\PERSON_YARA\\Implementation\\Firend_Peanut-feat-yara-complete-tasks\\src\\backend\\FriendPeanut.Infrastructure"
+}
