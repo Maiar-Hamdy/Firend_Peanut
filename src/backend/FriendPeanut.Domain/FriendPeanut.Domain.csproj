@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>FriendPeanut.Domain</RootNamespace>
+  </PropertyGroup>
+  <!-- Domain layer must have ZERO external NuGet dependencies (BCL only) -->
+</Project>
