@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FriendPeanut.Infrastructure.Persistence.Configurations;
 
-/// <summary>Fluent mapping for <c>sessions</c> (AUTH-03; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>sessions</c> (AUTH-03; DATA Â§3).</summary>
 public sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
 {
     public void Configure(EntityTypeBuilder<UserSession> builder)
@@ -35,7 +35,7 @@ public sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSess
     }
 }
 
-/// <summary>Fluent mapping for <c>refresh_tokens</c> (AUTH-03; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>refresh_tokens</c> (AUTH-03; DATA Â§3).</summary>
 public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 {
     public void Configure(EntityTypeBuilder<RefreshToken> builder)
@@ -64,7 +64,7 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
     }
 }
 
-/// <summary>Fluent mapping for <c>devices</c> (AUTH-06; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>devices</c> (AUTH-06; DATA Â§3).</summary>
 public sealed class DeviceConfiguration : IEntityTypeConfiguration<Device>
 {
     public void Configure(EntityTypeBuilder<Device> builder)
@@ -85,7 +85,7 @@ public sealed class DeviceConfiguration : IEntityTypeConfiguration<Device>
     }
 }
 
-/// <summary>Fluent mapping for <c>device_certificates</c> (AUTH-06; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>device_certificates</c> (AUTH-06; DATA Â§3).</summary>
 public sealed class DeviceCertificateConfiguration : IEntityTypeConfiguration<DeviceCertificate>
 {
     public void Configure(EntityTypeBuilder<DeviceCertificate> builder)
@@ -106,7 +106,7 @@ public sealed class DeviceCertificateConfiguration : IEntityTypeConfiguration<De
     }
 }
 
-/// <summary>Fluent mapping for <c>device_enrollments</c> (AUTH-06; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>device_enrollments</c> (AUTH-06; DATA Â§3).</summary>
 public sealed class DeviceEnrollmentConfiguration : IEntityTypeConfiguration<DeviceEnrollment>
 {
     public void Configure(EntityTypeBuilder<DeviceEnrollment> builder)
@@ -130,7 +130,7 @@ public sealed class DeviceEnrollmentConfiguration : IEntityTypeConfiguration<Dev
     }
 }
 
-/// <summary>Fluent mapping for <c>roles</c> (AUTH-04/05; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>roles</c> (AUTH-04/05; DATA Â§3).</summary>
 public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
 {
     public void Configure(EntityTypeBuilder<Role> builder)
@@ -144,7 +144,7 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
     }
 }
 
-/// <summary>Fluent mapping for <c>permissions</c> (AUTH-05; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>permissions</c> (AUTH-05; DATA Â§3).</summary>
 public sealed class PermissionConfiguration : IEntityTypeConfiguration<Permission>
 {
     public void Configure(EntityTypeBuilder<Permission> builder)
@@ -157,7 +157,7 @@ public sealed class PermissionConfiguration : IEntityTypeConfiguration<Permissio
     }
 }
 
-/// <summary>Fluent mapping for <c>user_roles</c> (AUTH-04/05; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>user_roles</c> (AUTH-04/05; DATA Â§3).</summary>
 public sealed class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
 {
     public void Configure(EntityTypeBuilder<UserRole> builder)
@@ -166,18 +166,18 @@ public sealed class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
         builder.HasKey(ur => new { ur.UserId, ur.RoleId });
         builder.Property(ur => ur.UserId).HasColumnName("user_id");
         builder.Property(ur => ur.RoleId).HasColumnName("role_id");
-        builder.HasOne<User>()
+        builder.HasOne(ur => ur.User)
             .WithMany()
             .HasForeignKey(ur => ur.UserId)
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Role>()
+        builder.HasOne(ur => ur.Role)
             .WithMany()
             .HasForeignKey(ur => ur.RoleId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
-/// <summary>Fluent mapping for <c>role_permissions</c> (AUTH-05; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>role_permissions</c> (AUTH-05; DATA Â§3).</summary>
 public sealed class RolePermissionConfiguration : IEntityTypeConfiguration<RolePermission>
 {
     public void Configure(EntityTypeBuilder<RolePermission> builder)
@@ -186,18 +186,18 @@ public sealed class RolePermissionConfiguration : IEntityTypeConfiguration<RoleP
         builder.HasKey(rp => new { rp.RoleId, rp.PermissionId });
         builder.Property(rp => rp.RoleId).HasColumnName("role_id");
         builder.Property(rp => rp.PermissionId).HasColumnName("permission_id");
-        builder.HasOne<Role>()
+        builder.HasOne(rp => rp.Role)
             .WithMany()
             .HasForeignKey(rp => rp.RoleId)
             .OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Permission>()
+        builder.HasOne(rp => rp.Permission)
             .WithMany()
             .HasForeignKey(rp => rp.PermissionId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
-/// <summary>Fluent mapping for <c>resource_grants</c> (AUTH-05; DATA §3).</summary>
+/// <summary>Fluent mapping for <c>resource_grants</c> (AUTH-05; DATA Â§3).</summary>
 public sealed class ResourceGrantConfiguration : IEntityTypeConfiguration<ResourceGrant>
 {
     public void Configure(EntityTypeBuilder<ResourceGrant> builder)

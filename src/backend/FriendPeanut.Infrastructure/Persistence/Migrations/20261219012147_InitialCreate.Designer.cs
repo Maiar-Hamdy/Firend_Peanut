@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FriendPeanut.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(FriendPeanutDbContext))]
-    [Migration("20261218151632_AddBalanceEffectAndRateHistory")]
-    partial class AddBalanceEffectAndRateHistory
+    [Migration("20261219012147_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -133,6 +133,9 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
+                    b.Property<Guid>("BayftId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateOnly>("CostDate")
                         .HasColumnType("date");
 
@@ -143,12 +146,53 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsApproved")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SeasonId")
+                        .HasColumnType("uuid");
+
                     b.Property<long>("Version")
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
                     b.ToTable("AgriculturalCosts", "friend_peanut");
+                });
+
+            modelBuilder.Entity("FriendPeanut.Domain.Agriculture.AgriculturalRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Season")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("WorkUnitId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AgriculturalRecords", "friend_peanut");
                 });
 
             modelBuilder.Entity("FriendPeanut.Domain.Agriculture.AgriculturalSeason", b =>
@@ -214,6 +258,29 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Bayfts", "friend_peanut");
+                });
+
+            modelBuilder.Entity("FriendPeanut.Domain.Agriculture.ContractorStatement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ContractorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("TotalPaid")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("TotalWorkValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ContractorStatements", "friend_peanut");
                 });
 
             modelBuilder.Entity("FriendPeanut.Domain.Agriculture.EquipmentUsage", b =>
@@ -761,56 +828,25 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("ApprovedBy")
+                    b.Property<Guid?>("AgriculturalPayoutId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
 
                     b.Property<Guid>("CostCenterId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateOnly>("DocumentDate")
-                        .HasColumnType("date");
-
-                    b.Property<string>("DocumentNo")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("DocumentType")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("FinancialDocumentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("JournalDocumentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("PartyId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime?>("PostedAt")
+                    b.Property<DateTime>("ExpenseDateUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("PostedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Reason")
+                    b.Property<string>("ReferenceNumber")
+                        .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
 
                     b.Property<long>("Version")
                         .HasColumnType("bigint");
@@ -906,8 +942,11 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("BatchId")
+                    b.Property<Guid>("AccountingPeriodId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("CreditBalance")
                         .HasColumnType("decimal(18,4)");
@@ -920,7 +959,10 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("DebitBalance")
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<string>("SourceEvidenceReference")
+                    b.Property<string>("EvidenceReference")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReviewedBy")
                         .HasColumnType("text");
 
                     b.Property<string>("Status")
@@ -934,6 +976,33 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("finance_opening_balances", "friend_peanut");
+                });
+
+            modelBuilder.Entity("FriendPeanut.Domain.Finance.PartyBalance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AsOfDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PartyBalances", "friend_peanut");
                 });
 
             modelBuilder.Entity("FriendPeanut.Domain.Finance.PartyFinancialProfile", b =>
@@ -1417,22 +1486,12 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("PermissionId1")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("RoleId1")
-                        .HasColumnType("uuid");
-
                     b.Property<long>("Version")
                         .HasColumnType("bigint");
 
                     b.HasKey("RoleId", "PermissionId");
 
                     b.HasIndex("PermissionId");
-
-                    b.HasIndex("PermissionId1");
-
-                    b.HasIndex("RoleId1");
 
                     b.ToTable("role_permissions", "friend_peanut");
                 });
@@ -1503,6 +1562,30 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.ToTable("users", "friend_peanut");
                 });
 
+            modelBuilder.Entity("FriendPeanut.Domain.Identity.UserResourceScope", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResourceType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserResourceScopes", "friend_peanut");
+                });
+
             modelBuilder.Entity("FriendPeanut.Domain.Identity.UserRole", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1516,22 +1599,12 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RoleId1")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId1")
-                        .HasColumnType("uuid");
-
                     b.Property<long>("Version")
                         .HasColumnType("bigint");
 
                     b.HasKey("UserId", "RoleId");
 
                     b.HasIndex("RoleId");
-
-                    b.HasIndex("RoleId1");
-
-                    b.HasIndex("UserId1");
 
                     b.ToTable("user_roles", "friend_peanut");
                 });
@@ -1637,6 +1710,33 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AttachmentMetadata", "friend_peanut");
+                });
+
+            modelBuilder.Entity("FriendPeanut.Domain.Inventory.InventoryLevel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("InventoryLevels", "friend_peanut");
                 });
 
             modelBuilder.Entity("FriendPeanut.Domain.Inventory.StockBalance", b =>
@@ -2302,6 +2402,9 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.Property<long>("Version")
                         .HasColumnType("bigint");
 
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("ProductionOrders", "friend_peanut");
@@ -2477,6 +2580,67 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.HasIndex("OwnerUserId");
 
                     b.ToTable("report_export_jobs", "friend_peanut");
+                });
+
+            modelBuilder.Entity("FriendPeanut.Domain.Reports.NotificationLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RuleName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TriggerValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NotificationLogs", "friend_peanut");
+                });
+
+            modelBuilder.Entity("FriendPeanut.Domain.Reports.NotificationThreshold", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("FloodPreventionWindowMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ResourceType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ThresholdValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NotificationThresholds", "friend_peanut");
                 });
 
             modelBuilder.Entity("FriendPeanut.Domain.Shared.IdempotencyRecord", b =>
@@ -3434,6 +3598,37 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                     b.ToTable("used_operation_nonces", "friend_peanut");
                 });
 
+            modelBuilder.Entity("FriendPeanut.Domain.Trade.QuantityDiscrepancyReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ActualQty")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("RequestedQty")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TradeDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuantityDiscrepancyReviews", "friend_peanut");
+                });
+
             modelBuilder.Entity("FriendPeanut.Domain.Trade.Settlement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3485,6 +3680,9 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("OriginalDocumentId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("PartyId")
                         .HasColumnType("uuid");
 
@@ -3521,11 +3719,17 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsReturnLine")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("ItemId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("LineTotal")
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid?>("OriginalLineItemId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,4)");
@@ -3705,25 +3909,17 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("FriendPeanut.Domain.Identity.RolePermission", b =>
                 {
-                    b.HasOne("FriendPeanut.Domain.Identity.Permission", null)
+                    b.HasOne("FriendPeanut.Domain.Identity.Permission", "Permission")
                         .WithMany()
                         .HasForeignKey("PermissionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FriendPeanut.Domain.Identity.Permission", "Permission")
-                        .WithMany()
-                        .HasForeignKey("PermissionId1");
-
-                    b.HasOne("FriendPeanut.Domain.Identity.Role", null)
+                    b.HasOne("FriendPeanut.Domain.Identity.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("FriendPeanut.Domain.Identity.Role", "Role")
-                        .WithMany()
-                        .HasForeignKey("RoleId1");
 
                     b.Navigation("Permission");
 
@@ -3732,26 +3928,16 @@ namespace FriendPeanut.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("FriendPeanut.Domain.Identity.UserRole", b =>
                 {
-                    b.HasOne("FriendPeanut.Domain.Identity.Role", null)
+                    b.HasOne("FriendPeanut.Domain.Identity.Role", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FriendPeanut.Domain.Identity.Role", "Role")
-                        .WithMany()
-                        .HasForeignKey("RoleId1");
-
-                    b.HasOne("FriendPeanut.Domain.Identity.User", null)
+                    b.HasOne("FriendPeanut.Domain.Identity.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("FriendPeanut.Domain.Identity.AppUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId1")
-                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Role");

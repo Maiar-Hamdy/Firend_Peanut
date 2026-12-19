@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace FriendPeanut.Infrastructure.Migrations
+namespace FriendPeanut.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialClean : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -42,11 +42,33 @@ namespace FriendPeanut.Infrastructure.Migrations
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
                     IsApproved = table.Column<bool>(type: "boolean", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
+                    SeasonId = table.Column<Guid>(type: "uuid", nullable: false),
+                    BayftId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecordedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AgriculturalCosts", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AgriculturalRecords",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    WorkUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Stage = table.Column<string>(type: "text", nullable: false),
+                    Season = table.Column<string>(type: "text", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric", nullable: false),
+                    Unit = table.Column<string>(type: "text", nullable: false),
+                    DateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AgriculturalRecords", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -59,6 +81,8 @@ namespace FriendPeanut.Infrastructure.Migrations
                     Status = table.Column<int>(type: "integer", nullable: false),
                     StartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     EndDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsClosed = table.Column<bool>(type: "boolean", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -102,6 +126,20 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ai_conversations",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OwnerUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ai_conversations", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AppUser",
                 schema: "friend_peanut",
                 columns: table => new
@@ -122,6 +160,27 @@ namespace FriendPeanut.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AppUser", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AttachmentMetadata",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    DocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    FileName = table.Column<string>(type: "text", nullable: false),
+                    ContentType = table.Column<string>(type: "text", nullable: false),
+                    FileSizeBytes = table.Column<long>(type: "bigint", nullable: false),
+                    StorageKey = table.Column<string>(type: "text", nullable: false),
+                    UploadedBy = table.Column<string>(type: "text", nullable: false),
+                    UploadedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AttachmentMetadata", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -203,6 +262,24 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Bayfts",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    SeasonId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Location = table.Column<string>(type: "text", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Bayfts", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CashBankAccounts",
                 schema: "friend_peanut",
                 columns: table => new
@@ -222,6 +299,22 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ContractorStatements",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ContractorId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TotalWorkValue = table.Column<decimal>(type: "numeric", nullable: false),
+                    TotalPaid = table.Column<decimal>(type: "numeric", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ContractorStatements", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CostCenters",
                 schema: "friend_peanut",
                 columns: table => new
@@ -229,9 +322,8 @@ namespace FriendPeanut.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Code = table.Column<string>(type: "text", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false),
-                    Description = table.Column<string>(type: "text", nullable: false),
+                    NameAr = table.Column<string>(type: "text", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -240,32 +332,254 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "EquipmentUsages",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    EquipmentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    BayftId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StageId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric", nullable: false),
+                    Unit = table.Column<string>(type: "text", nullable: false),
+                    UsedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EquipmentUsages", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Expenses",
                 schema: "friend_peanut",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ReferenceNumber = table.Column<string>(type: "text", nullable: false),
                     CostCenterId = table.Column<Guid>(type: "uuid", nullable: false),
-                    PartyId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    ExpenseDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
-                    FinancialDocumentId = table.Column<Guid>(type: "uuid", nullable: true),
-                    JournalDocumentId = table.Column<Guid>(type: "uuid", nullable: true),
-                    Version = table.Column<long>(type: "bigint", nullable: false),
-                    DocumentNo = table.Column<string>(type: "text", nullable: false),
-                    DocumentType = table.Column<string>(type: "text", nullable: false),
-                    DocumentDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ApprovedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    ApprovedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    PostedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    PostedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    Reason = table.Column<string>(type: "text", nullable: true)
+                    AgriculturalPayoutId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Expenses", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Factories",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: false),
+                    NameAr = table.Column<string>(type: "text", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Factories", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_accounting_templates",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TemplateCode = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    SourceOperationType = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    IsApproved = table.Column<bool>(type: "boolean", nullable: false),
+                    ApprovedBy = table.Column<string>(type: "text", nullable: true),
+                    ApprovedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_accounting_templates", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_accounts",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    NameAr = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Type = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    IsPostingAllowed = table.Column<bool>(type: "boolean", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    ParentAccountId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_accounts", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_asset_registers",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    AssetTag = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: false),
+                    AcquisitionCost = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    AcquisitionDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_asset_registers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_balance_effects",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    SourceDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    SourceDocumentType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    AccountId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    EffectType = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    EffectiveDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_balance_effects", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_cash_documents",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    CashAccountId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CounterpartyAccountId = table.Column<Guid>(type: "uuid", nullable: true),
+                    PartyId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Amount = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    TransactionDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    AccountingPeriodId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: false),
+                    IdempotencyKey = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_cash_documents", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_currency_rate_history",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    CurrencyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Rate = table.Column<decimal>(type: "numeric(18,6)", nullable: false),
+                    EffectiveFromUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    EffectiveToUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsApproved = table.Column<bool>(type: "boolean", nullable: false),
+                    ApprovedBy = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    ApprovedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_currency_rate_history", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_journal_entries",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ReferenceNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    TransactionDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    AccountingPeriodId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Description = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    IdempotencyKey = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    ReversesJournalId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_journal_entries", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_opening_balances",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    AccountingPeriodId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AccountId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DebitBalance = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    CreditBalance = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    EvidenceReference = table.Column<string>(type: "text", nullable: true),
+                    ReviewedBy = table.Column<string>(type: "text", nullable: true),
+                    ApprovedBy = table.Column<string>(type: "text", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_opening_balances", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_partner_capital_movements",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    PartyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    MovementType = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    MovementDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    EvidenceReference = table.Column<string>(type: "text", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_partner_capital_movements", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_party_profiles",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    PartyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TaxNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    CreditLimit = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    IsFinanciallyActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_party_profiles", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -296,6 +610,57 @@ namespace FriendPeanut.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_HarvestReceipts", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "idempotency_records",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    IdempotencyKey = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Endpoint = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    ResponsePayload = table.Column<string>(type: "text", nullable: false),
+                    HttpStatusCode = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ExpiresAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_idempotency_records", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "InventoryLevels",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric", nullable: false),
+                    Unit = table.Column<string>(type: "text", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_InventoryLevels", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ItemAliases",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AliasName = table.Column<string>(type: "text", nullable: false),
+                    Language = table.Column<string>(type: "text", nullable: false),
+                    IsPrimary = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ItemAliases", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -341,32 +706,6 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "JournalEntries",
-                schema: "friend_peanut",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    SourceDocumentId = table.Column<Guid>(type: "uuid", nullable: true),
-                    Description = table.Column<string>(type: "text", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false),
-                    DocumentNo = table.Column<string>(type: "text", nullable: false),
-                    DocumentType = table.Column<string>(type: "text", nullable: false),
-                    DocumentDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    ApprovedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    ApprovedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    PostedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    PostedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    Reason = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_JournalEntries", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Lots",
                 schema: "friend_peanut",
                 columns: table => new
@@ -402,6 +741,42 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "NotificationLogs",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    RuleName = table.Column<string>(type: "text", nullable: false),
+                    ResourceId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RecipientId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TriggerValue = table.Column<decimal>(type: "numeric", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NotificationLogs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "NotificationThresholds",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    RuleName = table.Column<string>(type: "text", nullable: false),
+                    ResourceType = table.Column<string>(type: "text", nullable: false),
+                    ThresholdValue = table.Column<decimal>(type: "numeric", nullable: false),
+                    FloodPreventionWindowMinutes = table.Column<int>(type: "integer", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NotificationThresholds", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "outbox_messages",
                 schema: "friend_peanut",
                 columns: table => new
@@ -423,6 +798,45 @@ namespace FriendPeanut.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_outbox_messages", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Parties",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    NameAr = table.Column<string>(type: "text", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    TaxNumber = table.Column<string>(type: "text", nullable: true),
+                    Phone = table.Column<string>(type: "text", nullable: true),
+                    Email = table.Column<string>(type: "text", nullable: true),
+                    Address = table.Column<string>(type: "text", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Parties", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PartyBalances",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    PartyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Balance = table.Column<decimal>(type: "numeric", nullable: false),
+                    Currency = table.Column<string>(type: "text", nullable: false),
+                    AsOfDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PartyBalances", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -449,6 +863,7 @@ namespace FriendPeanut.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     OrderNumber = table.Column<string>(type: "text", nullable: false),
                     FactoryId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
                     OrderDate = table.Column<DateOnly>(type: "date", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false),
                     DocumentNo = table.Column<string>(type: "text", nullable: false),
@@ -487,6 +902,24 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "QuantityDiscrepancyReviews",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TradeDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    RequestedQty = table.Column<decimal>(type: "numeric", nullable: false),
+                    ActualQty = table.Column<decimal>(type: "numeric", nullable: false),
+                    Reason = table.Column<string>(type: "text", nullable: false),
+                    Status = table.Column<string>(type: "text", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QuantityDiscrepancyReviews", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "release_manifests",
                 schema: "friend_peanut",
                 columns: table => new
@@ -499,6 +932,25 @@ namespace FriendPeanut.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_release_manifests", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "report_export_jobs",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OwnerUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ReportType = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    FileUrl = table.Column<string>(type: "text", nullable: true),
+                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ExpiresAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_report_export_jobs", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -533,6 +985,26 @@ namespace FriendPeanut.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_roles", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RunDefinitions",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    RunCode = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    FactoryType = table.Column<string>(type: "text", nullable: false),
+                    InputItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OutputItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WasteItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                    StandardYieldPercentage = table.Column<decimal>(type: "numeric", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RunDefinitions", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -613,6 +1085,104 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "StockLedgerEntries",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    StockDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    LotNumber = table.Column<string>(type: "text", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric", nullable: false),
+                    BalanceAfter = table.Column<decimal>(type: "numeric", nullable: false),
+                    UnitCost = table.Column<decimal>(type: "numeric", nullable: false),
+                    TransactionType = table.Column<string>(type: "text", nullable: false),
+                    OccurredAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ReversesEntryId = table.Column<Guid>(type: "uuid", nullable: true),
+                    ItemCodeSnapshot = table.Column<string>(type: "text", nullable: false),
+                    WarehouseCodeSnapshot = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StockLedgerEntries", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "trade_documents",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Type = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    PartyId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    DocumentDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    TotalAmount = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    AllocatedAmount = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    OriginalDocumentId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_trade_documents", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "trade_settlements",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TradeDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CashDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AllocatedAmount = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    SettledAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_trade_settlements", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Trips",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    VehicleId = table.Column<Guid>(type: "uuid", nullable: false),
+                    BayftId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Destination = table.Column<string>(type: "text", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric", nullable: false),
+                    TripDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Trips", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UnitConversionRules",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    FromUnit = table.Column<string>(type: "text", nullable: false),
+                    ToUnit = table.Column<string>(type: "text", nullable: false),
+                    Factor = table.Column<decimal>(type: "numeric", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UnitConversionRules", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Units",
                 schema: "friend_peanut",
                 columns: table => new
@@ -628,6 +1198,22 @@ namespace FriendPeanut.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Units", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserResourceScopes",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ResourceId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ResourceType = table.Column<string>(type: "text", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserResourceScopes", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -654,6 +1240,23 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Vehicles",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    PlateNumber = table.Column<string>(type: "text", nullable: false),
+                    Type = table.Column<string>(type: "text", nullable: false),
+                    DriverName = table.Column<string>(type: "text", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Vehicles", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Warehouses",
                 schema: "friend_peanut",
                 columns: table => new
@@ -670,27 +1273,75 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "JournalLine",
+                name: "ai_messages",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    AiConversationId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Role = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    SentAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    ToolSourceReference = table.Column<string>(type: "text", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ai_messages", x => new { x.AiConversationId, x.Id });
+                    table.ForeignKey(
+                        name: "FK_ai_messages_ai_conversations_AiConversationId",
+                        column: x => x.AiConversationId,
+                        principalSchema: "friend_peanut",
+                        principalTable: "ai_conversations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_accounting_template_lines",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TemplateId = table.Column<Guid>(type: "uuid", nullable: false),
+                    LineKey = table.Column<string>(type: "text", nullable: false),
+                    AccountId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DebitOrCredit = table.Column<string>(type: "text", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_finance_accounting_template_lines", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_finance_accounting_template_lines_finance_accounting_templa~",
+                        column: x => x.TemplateId,
+                        principalSchema: "friend_peanut",
+                        principalTable: "finance_accounting_templates",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "finance_journal_lines",
                 schema: "friend_peanut",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     JournalEntryId = table.Column<Guid>(type: "uuid", nullable: false),
-                    LineNo = table.Column<int>(type: "integer", nullable: false),
                     AccountId = table.Column<Guid>(type: "uuid", nullable: false),
-                    CostCenterId = table.Column<Guid>(type: "uuid", nullable: true),
-                    Debit = table.Column<decimal>(type: "numeric", nullable: false),
-                    Credit = table.Column<decimal>(type: "numeric", nullable: false),
+                    Debit = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    Credit = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    Narration = table.Column<string>(type: "text", nullable: true),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_JournalLine", x => x.Id);
+                    table.PrimaryKey("PK_finance_journal_lines", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_JournalLine_JournalEntries_JournalEntryId",
+                        name: "FK_finance_journal_lines_finance_journal_entries_JournalEntryId",
                         column: x => x.JournalEntryId,
                         principalSchema: "friend_peanut",
-                        principalTable: "JournalEntries",
+                        principalTable: "finance_journal_entries",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -753,6 +1404,8 @@ namespace FriendPeanut.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     ProductionOrderId = table.Column<Guid>(type: "uuid", nullable: false),
                     ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    LotId = table.Column<Guid>(type: "uuid", nullable: true),
                     Quantity = table.Column<decimal>(type: "numeric", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false)
@@ -802,6 +1455,8 @@ namespace FriendPeanut.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     ProductionOrderId = table.Column<Guid>(type: "uuid", nullable: false),
                     ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    WarehouseId = table.Column<Guid>(type: "uuid", nullable: false),
+                    LotId = table.Column<Guid>(type: "uuid", nullable: true),
                     Quantity = table.Column<decimal>(type: "numeric", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false)
@@ -825,8 +1480,6 @@ namespace FriendPeanut.Infrastructure.Migrations
                 {
                     role_id = table.Column<Guid>(type: "uuid", nullable: false),
                     permission_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    RoleId1 = table.Column<Guid>(type: "uuid", nullable: true),
-                    PermissionId1 = table.Column<Guid>(type: "uuid", nullable: true),
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
@@ -834,24 +1487,12 @@ namespace FriendPeanut.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_role_permissions", x => new { x.role_id, x.permission_id });
                     table.ForeignKey(
-                        name: "FK_role_permissions_permissions_PermissionId1",
-                        column: x => x.PermissionId1,
-                        principalSchema: "friend_peanut",
-                        principalTable: "permissions",
-                        principalColumn: "id");
-                    table.ForeignKey(
                         name: "FK_role_permissions_permissions_permission_id",
                         column: x => x.permission_id,
                         principalSchema: "friend_peanut",
                         principalTable: "permissions",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_role_permissions_roles_RoleId1",
-                        column: x => x.RoleId1,
-                        principalSchema: "friend_peanut",
-                        principalTable: "roles",
-                        principalColumn: "id");
                     table.ForeignKey(
                         name: "FK_role_permissions_roles_role_id",
                         column: x => x.role_id,
@@ -862,7 +1503,36 @@ namespace FriendPeanut.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "StockDocumentLine",
+                name: "user_roles",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_user_roles", x => new { x.user_id, x.role_id });
+                    table.ForeignKey(
+                        name: "FK_user_roles_AppUser_user_id",
+                        column: x => x.user_id,
+                        principalSchema: "friend_peanut",
+                        principalTable: "AppUser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_user_roles_roles_role_id",
+                        column: x => x.role_id,
+                        principalSchema: "friend_peanut",
+                        principalTable: "roles",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StockDocumentLines",
                 schema: "friend_peanut",
                 columns: table => new
                 {
@@ -870,16 +1540,45 @@ namespace FriendPeanut.Infrastructure.Migrations
                     StockDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
                     ItemId = table.Column<Guid>(type: "uuid", nullable: false),
                     Quantity = table.Column<decimal>(type: "numeric(18,4)", precision: 18, scale: 4, nullable: false),
+                    ActualQuantity = table.Column<decimal>(type: "numeric", nullable: true),
+                    BookQuantity = table.Column<decimal>(type: "numeric", nullable: true),
                     Version = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_StockDocumentLine", x => x.Id);
+                    table.PrimaryKey("PK_StockDocumentLines", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_StockDocumentLine_StockDocuments_StockDocumentId",
+                        name: "FK_StockDocumentLines_StockDocuments_StockDocumentId",
                         column: x => x.StockDocumentId,
                         principalSchema: "friend_peanut",
                         principalTable: "StockDocuments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "trade_document_lines",
+                schema: "friend_peanut",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    TradeDocumentId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ItemId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Quantity = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    LineTotal = table.Column<decimal>(type: "numeric(18,4)", nullable: false),
+                    IsReturnLine = table.Column<bool>(type: "boolean", nullable: false),
+                    OriginalLineItemId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Version = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_trade_document_lines", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_trade_document_lines_trade_documents_TradeDocumentId",
+                        column: x => x.TradeDocumentId,
+                        principalSchema: "friend_peanut",
+                        principalTable: "trade_documents",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1059,50 +1758,6 @@ namespace FriendPeanut.Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_resource_grants_users_user_id",
-                        column: x => x.user_id,
-                        principalSchema: "friend_peanut",
-                        principalTable: "users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "user_roles",
-                schema: "friend_peanut",
-                columns: table => new
-                {
-                    user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    role_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    UserId1 = table.Column<Guid>(type: "uuid", nullable: false),
-                    RoleId1 = table.Column<Guid>(type: "uuid", nullable: true),
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Version = table.Column<long>(type: "bigint", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_user_roles", x => new { x.user_id, x.role_id });
-                    table.ForeignKey(
-                        name: "FK_user_roles_AppUser_UserId1",
-                        column: x => x.UserId1,
-                        principalSchema: "friend_peanut",
-                        principalTable: "AppUser",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_user_roles_roles_RoleId1",
-                        column: x => x.RoleId1,
-                        principalSchema: "friend_peanut",
-                        principalTable: "roles",
-                        principalColumn: "id");
-                    table.ForeignKey(
-                        name: "FK_user_roles_roles_role_id",
-                        column: x => x.role_id,
-                        principalSchema: "friend_peanut",
-                        principalTable: "roles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_user_roles_users_user_id",
                         column: x => x.user_id,
                         principalSchema: "friend_peanut",
                         principalTable: "users",
@@ -1522,6 +2177,12 @@ namespace FriendPeanut.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_ai_conversations_OwnerUserId",
+                schema: "friend_peanut",
+                table: "ai_conversations",
+                column: "OwnerUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "ux_asset_capabilities_asset_setting",
                 schema: "friend_peanut",
                 table: "asset_capabilities",
@@ -1597,6 +2258,94 @@ namespace FriendPeanut.Infrastructure.Migrations
                 column: "created_by_user_id");
 
             migrationBuilder.CreateIndex(
+                name: "IX_finance_accounting_template_lines_TemplateId",
+                schema: "friend_peanut",
+                table: "finance_accounting_template_lines",
+                column: "TemplateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_accounting_templates_TemplateCode_Version",
+                schema: "friend_peanut",
+                table: "finance_accounting_templates",
+                columns: new[] { "TemplateCode", "Version" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_accounts_Code",
+                schema: "friend_peanut",
+                table: "finance_accounts",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_asset_registers_AssetTag",
+                schema: "friend_peanut",
+                table: "finance_asset_registers",
+                column: "AssetTag",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_balance_effects_SourceDocumentId",
+                schema: "friend_peanut",
+                table: "finance_balance_effects",
+                column: "SourceDocumentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_cash_documents_DocumentNumber",
+                schema: "friend_peanut",
+                table: "finance_cash_documents",
+                column: "DocumentNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_cash_documents_IdempotencyKey",
+                schema: "friend_peanut",
+                table: "finance_cash_documents",
+                column: "IdempotencyKey",
+                unique: true,
+                filter: "\"IdempotencyKey\" IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_currency_rate_history_CurrencyId",
+                schema: "friend_peanut",
+                table: "finance_currency_rate_history",
+                column: "CurrencyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_journal_entries_IdempotencyKey",
+                schema: "friend_peanut",
+                table: "finance_journal_entries",
+                column: "IdempotencyKey",
+                unique: true,
+                filter: "\"IdempotencyKey\" IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_journal_lines_JournalEntryId",
+                schema: "friend_peanut",
+                table: "finance_journal_lines",
+                column: "JournalEntryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_finance_party_profiles_PartyId",
+                schema: "friend_peanut",
+                table: "finance_party_profiles",
+                column: "PartyId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_idempotency_records_ExpiresAtUtc",
+                schema: "friend_peanut",
+                table: "idempotency_records",
+                column: "ExpiresAtUtc");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_idempotency_records_IdempotencyKey",
+                schema: "friend_peanut",
+                table: "idempotency_records",
+                column: "IdempotencyKey",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_import_batches_accepted_by_user_id",
                 schema: "friend_peanut",
                 table: "import_batches",
@@ -1620,12 +2369,6 @@ namespace FriendPeanut.Infrastructure.Migrations
                 table: "import_mapping_rows",
                 columns: new[] { "batch_id", "entity_type", "source_key" },
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_JournalLine_JournalEntryId",
-                schema: "friend_peanut",
-                table: "JournalLine",
-                column: "JournalEntryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_network_change_plans_created_by_user_id",
@@ -1756,6 +2499,12 @@ namespace FriendPeanut.Infrastructure.Migrations
                 column: "manifest_id");
 
             migrationBuilder.CreateIndex(
+                name: "IX_report_export_jobs_OwnerUserId",
+                schema: "friend_peanut",
+                table: "report_export_jobs",
+                column: "OwnerUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "ux_resource_grants_role_scope",
                 schema: "friend_peanut",
                 table: "resource_grants",
@@ -1774,18 +2523,6 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut",
                 table: "role_permissions",
                 column: "permission_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_role_permissions_PermissionId1",
-                schema: "friend_peanut",
-                table: "role_permissions",
-                column: "PermissionId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_role_permissions_RoleId1",
-                schema: "friend_peanut",
-                table: "role_permissions",
-                column: "RoleId1");
 
             migrationBuilder.CreateIndex(
                 name: "ux_roles_code",
@@ -1839,9 +2576,9 @@ namespace FriendPeanut.Infrastructure.Migrations
                 column: "warehouse_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StockDocumentLine_StockDocumentId",
+                name: "IX_StockDocumentLines_StockDocumentId",
                 schema: "friend_peanut",
-                table: "StockDocumentLine",
+                table: "StockDocumentLines",
                 column: "StockDocumentId");
 
             migrationBuilder.CreateIndex(
@@ -1872,6 +2609,26 @@ namespace FriendPeanut.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_trade_document_lines_TradeDocumentId",
+                schema: "friend_peanut",
+                table: "trade_document_lines",
+                column: "TradeDocumentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_trade_documents_DocumentNumber",
+                schema: "friend_peanut",
+                table: "trade_documents",
+                column: "DocumentNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_trade_settlements_TradeDocumentId_CashDocumentId",
+                schema: "friend_peanut",
+                table: "trade_settlements",
+                columns: new[] { "TradeDocumentId", "CashDocumentId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_used_operation_nonces_job_id",
                 schema: "friend_peanut",
                 table: "used_operation_nonces",
@@ -1889,18 +2646,6 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut",
                 table: "user_roles",
                 column: "role_id");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_user_roles_RoleId1",
-                schema: "friend_peanut",
-                table: "user_roles",
-                column: "RoleId1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_user_roles_UserId1",
-                schema: "friend_peanut",
-                table: "user_roles",
-                column: "UserId1");
 
             migrationBuilder.CreateIndex(
                 name: "ux_users_normalized_login",
@@ -1922,6 +2667,10 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "AgriculturalRecords",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "AgriculturalSeasons",
                 schema: "friend_peanut");
 
@@ -1934,7 +2683,15 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "ai_messages",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "asset_capabilities",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "AttachmentMetadata",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -1954,11 +2711,19 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "Bayfts",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "CashBankAccounts",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
                 name: "client_log_events",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "ContractorStatements",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -1982,11 +2747,63 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "EquipmentUsages",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "Expenses",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "Factories",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_accounting_template_lines",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_accounts",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_asset_registers",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_balance_effects",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_cash_documents",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_currency_rate_history",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_journal_lines",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_opening_balances",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_partner_capital_movements",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_party_profiles",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "HarvestReceipts",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "idempotency_records",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -1998,6 +2815,14 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "InventoryLevels",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "ItemAliases",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "ItemCategories",
                 schema: "friend_peanut");
 
@@ -2006,11 +2831,15 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
-                name: "JournalLine",
+                name: "Lots",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
-                name: "Lots",
+                name: "NotificationLogs",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "NotificationThresholds",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -2019,6 +2848,14 @@ namespace FriendPeanut.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "outbox_messages",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "Parties",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "PartyBalances",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -2042,6 +2879,10 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "QuantityDiscrepancyReviews",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "reconciliation_reports",
                 schema: "friend_peanut");
 
@@ -2051,6 +2892,10 @@ namespace FriendPeanut.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "release_jobs",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "report_export_jobs",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -2066,6 +2911,10 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "RunDefinitions",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "SalesDocuments",
                 schema: "friend_peanut");
 
@@ -2078,7 +2927,11 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
-                name: "StockDocumentLine",
+                name: "StockDocumentLines",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "StockLedgerEntries",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -2087,6 +2940,22 @@ namespace FriendPeanut.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "telemetry_streams",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "trade_document_lines",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "trade_settlements",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "Trips",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "UnitConversionRules",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -2102,11 +2971,27 @@ namespace FriendPeanut.Infrastructure.Migrations
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
+                name: "UserResourceScopes",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "Vehicles",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
                 name: "Warehouses",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
-                name: "JournalEntries",
+                name: "ai_conversations",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_accounting_templates",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "finance_journal_entries",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
@@ -2131,6 +3016,10 @@ namespace FriendPeanut.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "StockDocuments",
+                schema: "friend_peanut");
+
+            migrationBuilder.DropTable(
+                name: "trade_documents",
                 schema: "friend_peanut");
 
             migrationBuilder.DropTable(
