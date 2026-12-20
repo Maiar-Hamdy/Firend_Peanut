@@ -1,0 +1,11 @@
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\FriendPeanut.Domain.GeneratedMSBuildEditorConfig.editorconfig
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\FriendPeanut.Domain.AssemblyInfoInputs.cache
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\FriendPeanut.Domain.AssemblyInfo.cs
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\FriendPeanut.Domain.csproj.CoreCompileInputs.cache
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\bin\Debug\net10.0\FriendPeanut.Domain.deps.json
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\bin\Debug\net10.0\FriendPeanut.Domain.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\bin\Debug\net10.0\FriendPeanut.Domain.pdb
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\FriendPeanut.Domain.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\refint\FriendPeanut.Domain.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\FriendPeanut.Domain.pdb
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Domain\obj\Debug\net10.0\ref\FriendPeanut.Domain.dll

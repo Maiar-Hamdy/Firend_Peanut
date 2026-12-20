@@ -1,0 +1,15 @@
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\bin\Debug\net10.0\FriendPeanut.Application.deps.json
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\bin\Debug\net10.0\FriendPeanut.Application.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\bin\Debug\net10.0\FriendPeanut.Application.pdb
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\bin\Debug\net10.0\FriendPeanut.Domain.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\bin\Debug\net10.0\FriendPeanut.Domain.pdb
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.csproj.AssemblyReference.cache
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.GeneratedMSBuildEditorConfig.editorconfig
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.AssemblyInfoInputs.cache
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.AssemblyInfo.cs
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.csproj.CoreCompileInputs.cache
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPe.DFB17DEA.Up2Date
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\refint\FriendPeanut.Application.dll
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\FriendPeanut.Application.pdb
+E:\D_PART\Back_end\.Net_Projects\Friend_Peanut\gemenai\Qwen\Firend_Peanut-FinalMergedWork\src\backend\FriendPeanut.Application\obj\Debug\net10.0\ref\FriendPeanut.Application.dll
